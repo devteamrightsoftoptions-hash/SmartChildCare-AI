@@ -1,0 +1,638 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Health Analysis | SMART CHILD CARE{% endblock %}
+
+{% block footer %}{% endblock %}
+
+{% block extra_css %}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+    :root {
+        --sidebar-width: 280px;
+        --primary-green: #10b981;
+        --primary-dark: #059669;
+        --sidebar-bg: #0f172a;
+        --bg-green: #f0fdf4;
+        --card-bg: #ffffff;
+        --text-dark: #1e293b;
+        --text-muted: #64748b;
+        --accent-blue: #3b82f6;
+    }
+
+    body {
+        font-family: 'Inter', sans-serif;
+        background-color: var(--bg-green) !important;
+        margin: 0;
+        overflow-x: hidden;
+        color: var(--text-dark);
+    }
+
+    /* Sidebar Styles */
+    .dashboard-sidebar {
+        width: var(--sidebar-width);
+        height: 100vh;
+        background-color: var(--sidebar-bg);
+        color: white;
+        position: fixed;
+        left: 0;
+        top: 0;
+        z-index: 1000;
+        transition: transform 0.3s ease;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .sidebar-brand {
+        padding: 32px 24px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 1.25rem;
+        font-weight: 800;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .brand-logo {
+        width: 32px;
+        height: 32px;
+        background: var(--primary-green);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+    }
+
+    .nav-group {
+        padding: 24px 16px;
+        flex-grow: 1;
+        overflow-y: auto;
+    }
+
+    .nav-label {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #475569;
+        margin: 24px 12px 12px;
+        font-weight: 700;
+    }
+
+    .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 16px;
+        color: #94a3b8;
+        text-decoration: none;
+        border-radius: 12px;
+        transition: all 0.2s;
+        margin-bottom: 4px;
+        font-weight: 500;
+    }
+
+    .nav-item:hover, .nav-item.active {
+        background-color: rgba(255, 255, 255, 0.05);
+        color: white;
+    }
+
+    .nav-item.active {
+        background-color: var(--primary-green);
+        color: white;
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
+    }
+
+    .sidebar-footer {
+        padding: 24px;
+        border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .user-profile-card {
+        background: rgba(255, 255, 255, 0.05);
+        padding: 12px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 16px;
+    }
+
+    .user-avatar {
+        width: 40px;
+        height: 40px;
+        background: var(--primary-green);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        color: white;
+    }
+
+    .sign-out-btn {
+        width: 100%;
+        padding: 12px;
+        background: transparent;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: #94a3b8;
+        border-radius: 10px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: all 0.2s;
+        text-decoration: none;
+        font-size: 0.875rem;
+        font-weight: 600;
+    }
+
+    .sign-out-btn:hover {
+        background: #ef4444;
+        color: white;
+    }
+
+    /* Main Content */
+    .main-content {
+        min-height: 100vh;
+        padding-bottom: 3rem;
+    }
+
+    .header-bar {
+        background: rgba(255, 255, 255, 0.8);
+        backdrop-filter: blur(12px);
+        padding: 16px 32px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .page-title {
+        font-size: 1.25rem;
+        font-weight: 800;
+        color: var(--text-dark);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .content-wrapper {
+        padding: 40px;
+        max-width: 1200px;
+        margin: 0 auto;
+        animation: fadeIn 0.8s ease-out;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+        background: var(--card-bg);
+        border-radius: 24px;
+        padding: 32px;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+        border: 1px solid #e2e8f0;
+        margin-bottom: 32px;
+    }
+
+    .card-title {
+        font-size: 1.25rem;
+        font-weight: 800;
+        color: var(--text-dark);
+        margin-bottom: 24px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .card-title i { color: var(--primary-green); }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 24px;
+        margin-bottom: 32px;
+    }
+
+    .input-group label {
+        display: block;
+        font-size: 0.875rem;
+        font-weight: 700;
+        color: var(--text-dark);
+        margin-bottom: 8px;
+    }
+
+    .form-input {
+        width: 100%;
+        padding: 14px 16px;
+        border: 2px solid #f1f5f9;
+        background: #f8fafc;
+        border-radius: 12px;
+        font-family: inherit;
+        font-size: 0.95rem;
+        transition: all 0.2s;
+        box-sizing: border-box;
+    }
+
+    .form-input:focus {
+        outline: none;
+        border-color: var(--primary-green);
+        background: white;
+        box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1);
+    }
+
+    .btn-analyze {
+        background-color: var(--primary-green);
+        color: white;
+        padding: 16px 32px;
+        border: none;
+        border-radius: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        width: fit-content;
+        box-shadow: 0 10px 15px -3px rgba(16, 185, 129, 0.2);
+    }
+
+    .btn-analyze:hover {
+        background-color: var(--primary-dark);
+        transform: translateY(-2px);
+        box-shadow: 0 20px 25px -5px rgba(16, 185, 129, 0.2);
+    }
+
+    /* Results */
+    .results-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+        gap: 32px;
+        display: none;
+    }
+
+    .result-card {
+        background: white;
+        border-radius: 24px;
+        padding: 32px;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+        border: 1px solid #e2e8f0;
+        border-top: 6px solid var(--primary-green);
+    }
+
+    .status-badge {
+        padding: 8px 16px;
+        border-radius: 100px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        text-transform: uppercase;
+    }
+
+    .status-normal { background: #dcfce7; color: #065f46; border: 1px solid #bbf7d0; }
+    .status-warning { background: #fffbeb; color: #92400e; border: 1px solid #fef3c7; }
+    .status-alert { background: #fef2f2; color: #991b1b; border: 1px solid #fee2e2; }
+
+    .ai-tag {
+        font-size: 0.65rem;
+        background: var(--primary-green);
+        color: white;
+        padding: 2px 8px;
+        border-radius: 4px;
+        margin-left: 8px;
+        font-weight: 800;
+    }
+
+    .recommendation-item {
+        padding: 12px 0;
+        border-bottom: 1px solid #f1f5f9;
+        display: flex;
+        gap: 12px;
+        font-size: 1rem;
+        color: var(--text-dark);
+        line-height: 1.5;
+    }
+
+    .recommendation-item i {
+        color: var(--primary-green);
+        margin-top: 4px;
+    }
+
+    .spinner {
+        width: 50px;
+        height: 50px;
+        border: 4px solid #f1f5f9;
+        border-top: 4px solid var(--primary-green);
+        border-radius: 50%;
+        margin: 0 auto 20px;
+        animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    /* Profile Panel */
+    .child-profile-panel {
+        position: fixed;
+        right: -400px;
+        top: 0;
+        width: 400px;
+        height: 100vh;
+        background: white;
+        z-index: 2000;
+        box-shadow: -10px 0 30px rgba(0,0,0,0.1);
+        transition: right 0.3s ease;
+        padding: 32px;
+        overflow-y: auto;
+    }
+
+    .child-profile-panel.open { right: 0; }
+
+    .child-link {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 16px;
+        border-radius: 16px;
+        text-decoration: none;
+        border: 1px solid #f1f5f9;
+        background: #f8fafc;
+        transition: all 0.2s;
+        margin-bottom: 12px;
+    }
+
+    .child-link.active {
+        border-color: var(--primary-green);
+        background: #f0fdf4;
+    }
+
+    .child-link:hover {
+        border-color: #cbd5e1;
+        background: #ffffff;
+    }
+
+    #mobile-nav-toggle {
+        display: none;
+        background: none;
+        border: none;
+        font-size: 1.5rem;
+        color: var(--text-dark);
+        cursor: pointer;
+    }
+
+    @media (max-width: 768px) {
+        #mobile-nav-toggle { display: block; }
+        .dashboard-sidebar { transform: translateX(-100%); }
+        .dashboard-sidebar.active { transform: translateX(0); }
+        .main-content { margin-left: 0; }
+        .content-wrapper { padding: 20px; }
+        .results-grid { grid-template-columns: 1fr; }
+        .child-profile-panel { width: 100%; right: -100%; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Main content -->
+<div class="main-content">
+    <header class="header-bar">
+        <div class="page-title">
+            <i class="fas fa-stethoscope" style="color: var(--primary-green);"></i>
+            Smart Health Analysis
+        </div>
+        
+        {% comment %} Active Profile display removed as per user request. Use Profile Toggle for switching. {% endcomment %}
+    </header>
+
+    <div class="content-wrapper">
+        <!-- Input Form -->
+        <div class="card">
+            <div class="card-title">
+                <i class="fas fa-wand-sparkles"></i>
+                AI Health Predictor
+            </div>
+            <p style="color: var(--text-muted); margin-bottom: 32px; font-weight: 500;">
+                Our AI analyzes physical metrics against <strong>WHO Global Guideline</strong> to detect growth patterns and risks.
+            </p>
+
+            <form id="analysisForm">
+                <div class="form-grid">
+                    <div class="input-group">
+                        <label>Age (Months)</label>
+                        <input type="number" id="age" name="age" class="form-input" min="0" max="60" required placeholder="Ex: 24" value="{% if selected_child %}{{ selected_child.get_age_in_months }}{% endif %}">
+                    </div>
+
+                    <div class="input-group">
+                        <label>Gender</label>
+                        <select id="gender" name="gender" class="form-input" required>
+                            <option value="">Select Gender</option>
+                            <option value="male" {% if selected_child and selected_child.gender == 'male' %}selected{% endif %}>Male</option>
+                            <option value="female" {% if selected_child and selected_child.gender == 'female' %}selected{% endif %}>Female</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Height (cm)</label>
+                        <input type="number" id="height" name="height" class="form-input" min="30" max="150" step="0.1" required placeholder="Ex: 85.5">
+                    </div>
+
+                    <div class="input-group">
+                        <label>Weight (kg)</label>
+                        <input type="number" id="weight" name="weight" class="form-input" min="2" max="30" step="0.1" required placeholder="Ex: 12.5">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-analyze" id="analyzeBtn">
+                    <i class="fas fa-bolt-lightning"></i>
+                    Start Live Analysis
+                </button>
+            </form>
+        </div>
+
+        <!-- States -->
+        <div id="loadingDiv" style="display: none; text-align: center; padding: 60px 0;">
+            <div class="spinner"></div>
+            <h3 style="font-weight: 800; color: var(--text-dark);">AI is analyzing health data...</h3>
+            <p style="color: var(--text-muted);">Comparing metrics against pediatric clinical standards.</p>
+        </div>
+
+        <div id="errorDiv" style="display: none; background: #fef2f2; border: 1px solid #fee2e2; color: #991b1b; padding: 16px; border-radius: 12px; margin-bottom: 32px; align-items: center; gap: 12px;">
+            <i class="fas fa-circle-exclamation"></i>
+            <span id="errorText"></span>
+        </div>
+
+        <!-- Results Section -->
+        <div id="resultsContent" style="display: none;">
+            <div class="results-grid" style="display: grid;">
+                <!-- Height Card -->
+                <div class="result-card">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px;">
+                        <div>
+                            <span style="font-size: 0.7rem; font-weight: 800; color: var(--primary-green); text-transform: uppercase;">Growth Axis</span>
+                            <h3 style="font-size: 1.25rem; font-weight: 800; color: var(--text-dark); margin: 4px 0 0;">Stature Analysis</h3>
+                        </div>
+                        <div id="heightStatusBadge"></div>
+                    </div>
+                    <ul class="recommendations-list" id="heightRecommendations" style="list-style: none; padding: 0;"></ul>
+                </div>
+
+                <!-- Weight Card -->
+                <div class="result-card">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px;">
+                        <div>
+                            <span style="font-size: 0.7rem; font-weight: 800; color: var(--primary-green); text-transform: uppercase;">Mass Axis</span>
+                            <h3 style="font-size: 1.25rem; font-weight: 800; color: var(--text-dark); margin: 4px 0 0;">Weight Profile</h3>
+                        </div>
+                        <div id="weightStatusBadge"></div>
+                    </div>
+                    <ul class="recommendations-list" id="weightRecommendations" style="list-style: none; padding: 0;"></ul>
+                </div>
+            </div>
+
+            <!-- Insight Footer Card -->
+            <div class="card" style="margin-top: 32px; border-top: 6px solid var(--primary-green);">
+                <div class="card-title">
+                    <i class="fas fa-brain"></i>
+                    AI Insights & Intelligence
+                </div>
+                <p id="overallInsight" style="color: var(--text-dark); font-size: 1rem; line-height: 1.6; font-weight: 500;">
+                    Your child's metrics provide a vital snapshot of their developmental journey.
+                </p>
+                <div style="margin-top: 24px; padding: 16px; background: #f0fdf4; border-radius: 12px; font-size: 0.85rem; color: #065f46; font-weight: 600; border: 1px solid #d1fae5;">
+                    <i class="fas fa-user-doctor" style="margin-right: 8px;"></i>
+                    Medical Disclaimer: This AI-generated report is for guidance only. Please consult a qualified pediatric specialist for clinical evaluation.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Profile Overlays -->
+<div class="child-profile-panel" id="profilePanel">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px;">
+        <h2 style="font-size: 1.5rem; font-weight: 800; margin: 0;">Child Profile</h2>
+        <button onclick="toggleProfile()" style="background: none; border: none; font-size: 1.5rem; color: #94a3b8; cursor: pointer;">
+            <i class="fas fa-times"></i>
+        </button>
+    </div>
+
+    {% if selected_child %}
+    <div style="text-align: center; margin-bottom: 32px;">
+        <div style="width: 100px; height: 100px; background: #f0fdf4; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--primary-green); font-size: 3rem; margin: 0 auto 16px; border: 4px solid #fff; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);">
+            <i class="fas fa-child"></i>
+        </div>
+        <h3 style="font-weight: 800; margin: 0;">{{ selected_child.child_name }}</h3>
+        <p style="color: var(--text-muted); font-weight: 600;">{{ selected_child.get_age_display }} old</p>
+    </div>
+    
+    <div class="nav-label">Switch Tracker</div>
+    <div style="display: flex; flex-direction: column; gap: 8px;">
+        {% for c in children %}
+        <a href="?child={{ c.id }}" class="child-link {% if c == selected_child %}active{% endif %}">
+            <div style="width: 36px; height: 36px; background: #ffffff; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--text-muted); font-size: 0.9rem; border: 1px solid #e2e8f0;">
+                <i class="fas fa-baby"></i>
+            </div>
+            <span style="font-weight: 700; flex-grow: 1;">{{ c.child_name }}</span>
+            {% if c == selected_child %}
+            <i class="fas fa-circle-check" style="color: var(--primary-green);"></i>
+            {% endif %}
+        </a>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function toggleSidebar() { document.getElementById('sidebar').classList.toggle('active'); }
+    function toggleProfile() { document.getElementById('profilePanel').classList.toggle('open'); }
+
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    document.getElementById('analysisForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const formData = new FormData(this);
+        const btn = document.getElementById('analyzeBtn');
+        const load = document.getElementById('loadingDiv');
+        const err = document.getElementById('errorDiv');
+        const results = document.getElementById('resultsContent');
+
+        btn.disabled = true;
+        load.style.display = 'block';
+        err.style.display = 'none';
+        results.style.display = 'none';
+
+        fetch('/api/analyze-child/', {
+            method: 'POST',
+            body: formData,
+            headers: { 'X-CSRFToken': getCookie('csrftoken') }
+        })
+        .then(res => res.json())
+        .then(data => {
+            load.style.display = 'none';
+            btn.disabled = false;
+            if (data.error) {
+                document.getElementById('errorText').textContent = data.error;
+                err.style.display = 'flex';
+            } else {
+                displayResults(data);
+                results.style.display = 'block';
+                results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        })
+        .catch(() => {
+            load.style.display = 'none';
+            btn.disabled = false;
+            document.getElementById('errorText').textContent = 'Server connection failed.';
+            err.style.display = 'flex';
+        });
+    });
+
+    function displayResults(data) {
+        const analyzeH = (hData, badgeId, listId) => {
+            const badge = document.getElementById(badgeId);
+            const status = hData.category || 'Normal';
+            let cls = 'status-normal';
+            if (status.toLowerCase().includes('low') || status.toLowerCase().includes('under')) cls = 'status-warning';
+            if (status.toLowerCase().includes('alert') || status.toLowerCase().includes('severe')) cls = 'status-alert';
+            badge.innerHTML = `<span class="status-badge ${cls}">${status}${hData.ai_generated ? '<span class="ai-tag">AI</span>' : ''}</span>`;
+            document.getElementById(listId).innerHTML = hData.points.map(p => `
+                <li class="recommendation-item">
+                    <i class="fas fa-circle-check"></i>
+                    <span>${p}</span>
+                </li>
+            `).join('');
+        };
+        analyzeH(data.height_box, 'heightStatusBadge', 'heightRecommendations');
+        analyzeH(data.weight_box, 'weightStatusBadge', 'weightRecommendations');
+        document.getElementById('overallInsight').textContent = data.insight || "Regular tracking is key to nutritional success.";
+    }
+</script>
+{% endblock %}

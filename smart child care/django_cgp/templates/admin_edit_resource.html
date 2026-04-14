@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Resource | Smart Child Care{% endblock %}
+
+{% block content %}
+<div class="main-content" style="max-width: 900px; margin: 0 auto; padding: 20px;">
+    <div class="admin-section" style="margin-bottom: 1.5rem;">
+        <h2><i class="fas fa-edit"></i> Edit Educational Resource</h2>
+        <p style="color: #64748b; margin-top: 0.25rem;">Update resource details.</p>
+    </div>
+
+    <div class="admin-section">
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ next }}">
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                <div style="grid-column: 1 / -1;">
+                    <label for="title" style="display:block; font-weight:600; margin-bottom:0.5rem;">Resource Title *</label>
+                    <input id="title" name="title" type="text" value="{{ resource.title }}" required style="width:100%; padding:0.75rem; border-radius:8px; border:1px solid #e5e7eb;">
+                </div>
+
+                <div>
+                    <label for="category" style="display:block; font-weight:600; margin-bottom:0.5rem;">Category *</label>
+                    <select id="category" name="category" required style="width:100%; padding:0.75rem; border-radius:8px; border:1px solid #e5e7eb;">
+                        {% for value, label in categories %}
+                        <option value="{{ value }}" {% if resource.category == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label for="content_type" style="display:block; font-weight:600; margin-bottom:0.5rem;">Content Type *</label>
+                    <select id="content_type" name="content_type" required style="width:100%; padding:0.75rem; border-radius:8px; border:1px solid #e5e7eb;">
+                        <option value="article" {% if resource.content_type == 'article' %}selected{% endif %}>Article</option>
+                        <option value="video" {% if resource.content_type == 'video' %}selected{% endif %}>Video</option>
+                        <option value="book" {% if resource.content_type == 'book' %}selected{% endif %}>Book/PDF</option>
+                        <option value="website" {% if resource.content_type == 'website' %}selected{% endif %}>Website</option>
+                        <option value="app" {% if resource.content_type == 'app' %}selected{% endif %}>Mobile App</option>
+                        <option value="course" {% if resource.content_type == 'course' %}selected{% endif %}>Online Course</option>
+                        <option value="podcast" {% if resource.content_type == 'podcast' %}selected{% endif %}>Podcast</option>
+                        <option value="infographic" {% if resource.content_type == 'infographic' %}selected{% endif %}>Infographic</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="age_group" style="display:block; font-weight:600; margin-bottom:0.5rem;">Age Group *</label>
+                    <select id="age_group" name="age_group" required style="width:100%; padding:0.75rem; border-radius:8px; border:1px solid #e5e7eb;">
+                        <option value="all_ages" {% if resource.age_group == 'all_ages' %}selected{% endif %}>All Ages</option>
+                        <option value="0-6_months" {% if resource.age_group == '0-6_months' %}selected{% endif %}>0-6 Months</option>
+                        <option value="6-12_months" {% if resource.age_group == '6-12_months' %}selected{% endif %}>6-12 Months</option>
+                        <option value="1-2_years" {% if resource.age_group == '1-2_years' %}selected{% endif %}>1-2 Years</option>
+                        <option value="2-3_years" {% if resource.age_group == '2-3_years' %}selected{% endif %}>2-3 Years</option>
+                        <option value="3-4_years" {% if resource.age_group == '3-4_years' %}selected{% endif %}>3-4 Years</option>
+                        <option value="4-5_years" {% if resource.age_group == '4-5_years' %}selected{% endif %}>4-5 Years</option>
+                        <option value="5-6_years" {% if resource.age_group == '5-6_years' %}selected{% endif %}>5-6 Years</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="author" style="display:block; font-weight:600; margin-bottom:0.5rem;">Author</label>
+                    <input id="author" name="author" type="text" value="{{ resource.author|default:'' }}" style="width:100%; padding:0.75rem; border-radius:8px; border:1px solid #e5e7eb;">
+                </div>
+
+                <div>
+                    <label for="source" style="display:block; font-weight:600; margin-bottom:0.5rem;">Source Organization</label>
+                    <input id="source" name="source" type="text" value="{{ resource.source|default:'' }}" style="width:100%; padding:0.75rem; border-radius:8px; border:1px solid #e5e7eb;">
+                </div>
+
+                <div>
+                    <label for="reading_time" style="display:block; font-weight:600; margin-bottom:0.5rem;">Reading Time (min)</label>
+                    <input id="reading_time" name="reading_time" type="number" min="1" value="{{ resource.reading_time|default:'' }}" style="width:100%; padding:0.75rem; border-radius:8px; border:1px solid #e5e7eb;">
+                </div>
+
+                <div style="grid-column: 1 / -1;">
+                    <label for="description" style="display:block; font-weight:600; margin-bottom:0.5rem;">Description *</label>
+                    <textarea id="description" name="description" rows="4" required style="width:100%; padding:0.75rem; border-radius:8px; border:1px solid #e5e7eb;">{{ resource.description }}</textarea>
+                </div>
+
+                <div>
+                    <label for="url" style="display:block; font-weight:600; margin-bottom:0.5rem;">URL (Link)</label>
+                    <input id="url" name="url" type="url" value="{{ resource.url|default:'' }}" placeholder="https://example.com" style="width:100%; padding:0.75rem; border-radius:8px; border:1px solid #e5e7eb;">
+                </div>
+
+                <div>
+                    <label for="resource_file" style="display:block; font-weight:600; margin-bottom:0.5rem;">Update File (current: {{ resource.file_path|default:'None' }})</label>
+                    <input id="resource_file" name="resource_file" type="file" style="width:100%; padding:0.5rem; border-radius:8px; border:1px solid #e5e7eb; background: #fff;">
+                    <p style="font-size: 0.8rem; color: #64748b; margin-top: 0.25rem;">Leave empty to keep existing file.</p>
+                </div>
+
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <label class="checkbox-container" style="display:flex; align-items:center; gap:0.5rem; cursor:pointer;">
+                        <input type="checkbox" name="is_featured" {% if resource.is_featured %}checked{% endif %}> Featured Resource
+                    </label>
+                    <label class="checkbox-container" style="display:flex; align-items:center; gap:0.5rem; cursor:pointer;">
+                        <input type="checkbox" name="is_active" {% if resource.is_active %}checked{% endif %}> Active
+                    </label>
+                </div>
+            </div>
+
+            <div style="display:flex; gap:0.75rem; justify-content:flex-end; margin-top:2rem; border-top: 1px solid #e5e7eb; padding-top: 1.5rem;">
+                <a href="{{ next }}" class="btn" style="background:#64748b; color:white; padding:0.75rem 1.5rem; border-radius:8px; text-decoration:none; font-weight:600;">Cancel</a>
+                <button type="submit" class="btn" style="background: linear-gradient(135deg, #3b82f6, #1d4ed8); color:white; border:none; padding:0.75rem 2rem; border-radius:8px; font-weight:600; cursor:pointer;">
+                    <i class="fas fa-save"></i> Save Changes
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block footer %}{% endblock %}

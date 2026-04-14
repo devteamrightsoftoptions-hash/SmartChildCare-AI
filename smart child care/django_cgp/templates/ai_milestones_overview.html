@@ -1,0 +1,563 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}AI Milestones - {{ child.child_name }} | Child Growth Planner{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        font-family: 'Poppins', sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 20px;
+    }
+
+    .main-content {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .header {
+        background: white;
+        padding: 2rem;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        margin-bottom: 2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .child-info h1 {
+        color: #333;
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .child-info p {
+        color: #666;
+        margin: 0;
+    }
+
+    .ai-badge {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 4px 8px;
+        border-radius: 15px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        margin-left: 10px;
+    }
+
+    .progress-overview {
+        background: white;
+        padding: 2rem;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        margin-bottom: 2rem;
+    }
+
+    .progress-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: #f8f9fa;
+        padding: 1.5rem;
+        border-radius: 10px;
+        text-align: center;
+        transition: all 0.3s ease;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .stat-value {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #667eea;
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+        color: #666;
+        font-size: 0.9rem;
+    }
+
+    .progress-bar {
+        width: 100%;
+        height: 8px;
+        background: #e9ecef;
+        border-radius: 4px;
+        overflow: hidden;
+        margin-top: 0.5rem;
+    }
+
+    .progress-fill {
+        height: 100%;
+        border-radius: 4px;
+        transition: width 0.3s ease;
+    }
+
+    .progress-fill.excellent {
+        background: #28a745;
+    }
+
+    .progress-fill.good {
+        background: #17a2b8;
+    }
+
+    .progress-fill.on_track {
+        background: #ffc107;
+    }
+
+    .progress-fill.needs_attention {
+        background: #fd7e14;
+    }
+
+    .progress-fill.concerning {
+        background: #dc3545;
+    }
+
+    .milestones-container {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 2rem;
+    }
+
+    .questions-section {
+        background: white;
+        padding: 2rem;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+    }
+
+    .section-title {
+        color: #333;
+        font-size: 1.5rem;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .reset-btn {
+        background: #6c757d;
+        color: white;
+        padding: 8px 16px;
+        border: none;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+
+    .reset-btn:hover {
+        background: #5a6268;
+        transform: translateY(-2px);
+    }
+
+    .question-list {
+        max-height: 600px;
+        overflow-y: auto;
+        padding-right: 10px;
+    }
+
+    .question-item {
+        background: #f8f9fa;
+        padding: 1.5rem;
+        border-radius: 10px;
+        margin-bottom: 1rem;
+        border-left: 4px solid #e9ecef;
+        transition: all 0.3s ease;
+    }
+
+    .question-item:hover {
+        transform: translateX(5px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .question-item.pending {
+        border-left-color: #ffc107;
+    }
+
+    .question-item.achieved {
+        border-left-color: #28a745;
+        background: #d4edda;
+    }
+
+    .question-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 1rem;
+    }
+
+    .question-category {
+        background: #667eea;
+        color: white;
+        padding: 4px 8px;
+        border-radius: 15px;
+        font-size: 0.7rem;
+        font-weight: 600;
+    }
+
+    .question-text {
+        color: #333;
+        font-size: 1.1rem;
+        line-height: 1.4;
+        margin-bottom: 1rem;
+        flex: 1;
+    }
+
+    .question-actions {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .status-btn {
+        padding: 6px 12px;
+        border: none;
+        border-radius: 6px;
+        font-size: 0.8rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .status-btn.achieved {
+        background: #28a745;
+        color: white;
+    }
+
+    .status-btn.pending {
+        background: #ffc107;
+        color: #212529;
+    }
+
+    .status-btn:hover {
+        transform: scale(1.05);
+    }
+
+    .insights-section {
+        background: white;
+        padding: 2rem;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        margin-bottom: 2rem;
+    }
+
+    .insight-item {
+        background: #f8f9fa;
+        padding: 1rem;
+        border-radius: 10px;
+        margin-bottom: 1rem;
+        border-left: 4px solid #e9ecef;
+    }
+
+    .insight-item.positive {
+        border-left-color: #28a745;
+        background: #d4edda;
+    }
+
+    .insight-item.concern {
+        border-left-color: #dc3545;
+        background: #f8d7da;
+    }
+
+    .insight-item.strength {
+        border-left-color: #17a2b8;
+        background: #d1ecf1;
+    }
+
+    .insight-item.area_for_focus {
+        border-left-color: #ffc107;
+        background: #fff3cd;
+    }
+
+    .insight-message {
+        color: #333;
+        font-size: 0.9rem;
+        line-height: 1.4;
+    }
+
+    .activities-section {
+        background: white;
+        padding: 2rem;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    .activity-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .activity-card {
+        background: #f8f9fa;
+        padding: 1.5rem;
+        border-radius: 10px;
+        border-left: 4px solid #667eea;
+    }
+
+    .activity-title {
+        color: #667eea;
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+
+    .activity-description {
+        color: #666;
+        font-size: 0.9rem;
+        line-height: 1.4;
+        margin-bottom: 1rem;
+    }
+
+    .age-group-tag {
+        background: #667eea;
+        color: white;
+        padding: 4px 8px;
+        border-radius: 15px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        display: inline-block;
+        margin-bottom: 0.5rem;
+    }
+
+    @media (max-width: 768px) {
+        .header {
+            flex-direction: column;
+            text-align: center;
+            gap: 1rem;
+        }
+
+        .progress-stats {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .milestones-container {
+            grid-template-columns: 1fr;
+        }
+
+        .activity-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="header">
+    <div class="child-info">
+        <h1>{{ child.child_name }}'s AI Milestones</h1>
+        <p>Age: {{ age_months }} months</p>
+        <span class="ai-badge">AI-Powered</span>
+    </div>
+    <a href="{% url 'dashboard' %}" class="back-btn">
+        <i class="fas fa-arrow-left"></i> Back to Dashboard
+    </a>
+</div>
+
+<!-- Progress Overview -->
+<div class="progress-overview">
+    <div class="section-header">
+        <h2 class="section-title">
+            <i class="fas fa-chart-line"></i>
+            Development Progress
+        </h2>
+        <a href="{% url 'reset_milestone_questions' child.id %}" class="reset-btn">
+            <i class="fas fa-sync-alt"></i> Reset Questions
+        </a>
+    </div>
+
+    <div class="progress-stats">
+        <div class="stat-card">
+            <div class="stat-value">{{ progress_analysis.overall_progress.percentage|floatformat:0 }}%</div>
+            <div class="stat-label">Overall Progress</div>
+            <div class="progress-bar">
+                <div class="progress-fill {{ progress_analysis.overall_progress.status }}"></div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-value">{{ progress_analysis.overall_progress.achieved }}/{{
+                progress_analysis.overall_progress.total_questions }}</div>
+            <div class="stat-label">Achieved Milestones</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-value">{{ progress_analysis.category_progress|length }}</div>
+            <div class="stat-label">Categories Tracked</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-value">{{ progress_analysis.overall_progress.status|title }}</div>
+            <div class="stat-label">Progress Status</div>
+        </div>
+    </div>
+</div>
+
+<div class="milestones-container">
+    <!-- AI-Powered Questions Section -->
+    <div class="questions-section">
+        <div class="section-header">
+            <h2 class="section-title">
+                <i class="fas fa-brain"></i>
+                AI-Generated Milestone Questions
+            </h2>
+            <div style="color: #666; font-size: 0.9rem;">
+                15 questions across 4 categories, personalized for {{ child.child_name }}
+            </div>
+        </div>
+
+        <div class="question-list">
+            {% for question in questions %}
+            <div class="question-item">
+                <div class="question-header">
+                    <span class="question-category">{{ question.category|title }}</span>
+                    <div class="question-actions">
+                        <button class="status-btn pending"
+                            onclick="updateMilestoneStatus('{{ question.question_id }}', 'pending')">
+                            Pending
+                        </button>
+                        <button class="status-btn achieved"
+                            onclick="updateMilestoneStatus('{{ question.question_id }}', 'achieved')">
+                            Achieved
+                        </button>
+                    </div>
+                </div>
+
+                <div class="question-text">{{ question.question }}</div>
+
+                <div style="color: #666; font-size: 0.8rem; margin-top: 0.5rem;">
+                    <strong>Category:</strong> {{ question.category|title }} |
+                    <strong>Age Group:</strong> {{ question.age_group }}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- AI Insights Section -->
+    <div class="insights-section">
+        <div class="section-header">
+            <h2 class="section-title">
+                <i class="fas fa-lightbulb"></i>
+                AI Developmental Insights
+            </h2>
+        </div>
+
+        {% for insight in insights.insights %}
+        <div class="insight-item {{ insight.type }}">
+            <div class="insight-message">{{ insight.message }}</div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Activities Section -->
+    <div class="activities-section">
+        <div class="section-header">
+            <h2 class="section-title">
+                <i class="fas fa-gamepad"></i>
+                AI-Suggested Activities
+            </h2>
+            <div style="color: #666; font-size: 0.9rem;">
+                Age-appropriate activities for {{ activities.age_group }}
+                {% if activities.focus_category %}focused on {{ activities.focus_category|title }}{% endif %}
+            </div>
+        </div>
+
+        <div class="activity-grid">
+            {% if activities.activities %}
+            {% for category, activity_list in activities.activities.items %}
+            <div class="activity-card">
+                <div class="activity-title">{{ category|title }}</div>
+                <div class="age-group-tag">{{ activities.age_group }}</div>
+                {% for activity in activity_list %}
+                <div class="activity-description">{{ activity }}</div>
+                {% endfor %}
+            </div>
+            {% endfor %}
+            {% else %}
+            {% for activity in activities.activities %}
+            <div class="activity-card">
+                <div class="activity-title">{{ activity }}</div>
+                <div class="age-group-tag">{{ activities.age_group }}</div>
+                <div class="activity-description">{{ activity }}</div>
+            </div>
+            {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+    function updateMilestoneStatus(questionId, status) {
+        fetch(`/update_milestone_status/{{ child.id }}/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: `question_id=${questionId}&status=${status}`
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Update UI
+                    const statusBtn = document.querySelector(`button[onclick*="${questionId}"]`);
+                    if (statusBtn) {
+                        statusBtn.textContent = data.status.charAt(0).toUpperCase() + data.status.slice(1);
+                        statusBtn.className = `status-btn ${data.status}`;
+                    }
+
+                    // Show success message
+                    alert(data.message);
+
+                    // Refresh progress analysis
+                    setTimeout(() => {
+                        location.reload();
+                    }, 1000);
+                } else {
+                    alert('Error updating milestone status');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error updating milestone status');
+            });
+    }
+
+    // Auto-refresh insights every 30 seconds
+    setInterval(() => {
+        fetch(`/get_milestone_insights/{{ child.id }}/`)
+            .then(response => response.json())
+            .then(data => {
+                // Update insights section
+                const insightsSection = document.querySelector('.insights-section .question-list');
+                if (insightsSection) {
+                    insightsSection.innerHTML = data.insights.map(insight => `
+                    <div class="insight-item ${insight.type}">
+                        <div class="insight-message">${insight.message}</div>
+                    </div>
+                `).join('');
+                }
+            })
+            .catch(error => console.error('Error fetching insights:', error));
+    }, 30000);
+</script>
+{% endblock %}

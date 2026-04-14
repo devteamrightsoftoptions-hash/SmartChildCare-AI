@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Welcome | Child Growth Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+body {
+  font-family: 'Poppins', sans-serif;
+  background: linear-gradient(120deg, #74ebd5, #ACB6E5);
+  color: #333;
+  margin: 0;
+  padding: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* -------- Navbar -------- */
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 60px;
+  background: rgba(255,255,255,0.2);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+.navbar h1 {
+  font-size: 1.6rem;
+  color: #fff;
+}
+.navbar a {
+  text-decoration: none;
+  color: #fff;
+  font-weight: 600;
+  margin-left: 25px;
+  transition: color 0.2s ease;
+}
+.navbar a:hover {
+  color: #222;
+}
+
+/* -------- Hero Section -------- */
+.hero {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 0 20px;
+}
+.hero h2 {
+  font-size: 2.5rem;
+  color: #fff;
+  margin-bottom: 20px;
+}
+.hero p {
+  font-size: 1rem;
+  max-width: 600px;
+  color: #f9f9f9;
+  margin-bottom: 40px;
+}
+.hero-buttons a {
+  display: inline-block;
+  margin: 0 10px;
+  padding: 12px 25px;
+  border-radius: 30px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.3s ease;
+}
+.hero-buttons .login-btn {
+  background: #fff;
+  color: #333;
+}
+.hero-buttons .login-btn:hover {
+  background: #eaeaea;
+}
+.hero-buttons .register-btn {
+  background: #333;
+  color: #fff;
+}
+.hero-buttons .register-btn:hover {
+  background: #000;
+}
+
+/* -------- Features -------- */
+.features {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 30px;
+  margin: 50px 0;
+}
+.feature-card {
+  background: #fff;
+  border-radius: 15px;
+  width: 250px;
+  padding: 30px;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+  text-align: center;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.feature-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+}
+.feature-card i {
+  font-size: 2rem;
+  color: #6a11cb;
+  margin-bottom: 10px;
+}
+.feature-card h3 {
+  font-size: 1.2rem;
+  color: #333;
+  margin-bottom: 10px;
+}
+.feature-card p {
+  font-size: 0.9rem;
+  color: #555;
+}
+
+/* -------- Footer -------- */
+footer {
+  text-align: center;
+  padding: 20px;
+  background: rgba(255,255,255,0.2);
+  color: #fff;
+  font-size: 0.9rem;
+}
+</style>
+</head>
+<body>
+
+<!-- Navbar -->
+<div class="navbar">
+  <h1>🌱 Child Growth Planner</h1>
+  <div>
+    <a href="{{ url_for('login') }}">Login</a>
+    <a href="{{ url_for('register') }}">Register</a>
+  </div>
+</div>
+
+<!-- Hero Section -->
+<div class="hero">
+  <h2>Track. Nurture. Celebrate Growth.</h2>
+  <p>Empowering parents and caregivers with smart tools to monitor child growth, health, and milestones — all in one place.</p>
+  <div class="hero-buttons">
+    <a href="{{ url_for('login') }}" class="login-btn"><i class="fas fa-sign-in-alt"></i> Login</a>
+    <a href="{{ url_for('register') }}" class="register-btn"><i class="fas fa-user-plus"></i> Register</a>
+  </div>
+</div>
+
+<!-- Features Section -->
+<div class="features">
+  <div class="feature-card">
+    <i class="fas fa-chart-line"></i>
+    <h3>Track Growth</h3>
+    <p>Log your child’s height and weight to visualize healthy progress over time.</p>
+  </div>
+  <div class="feature-card">
+    <i class="fas fa-tasks"></i>
+    <h3>Monitor Milestones</h3>
+    <p>Stay updated with key developmental milestones and progress reports.</p>
+  </div>
+  <div class="feature-card">
+    <i class="fas fa-book"></i>
+    <h3>Learn & Grow</h3>
+    <p>Access educational resources and parenting tips curated by experts.</p>
+  </div>
+</div>
+
+<!-- Footer -->
+<footer>
+  © {{ current_year if current_year else '2025' }} Child Growth Planner | Designed with ❤️ for parents
+</footer>
+
+</body>
+</html>

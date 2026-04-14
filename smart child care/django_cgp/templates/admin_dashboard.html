@@ -1,0 +1,574 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Admin Dashboard | Smart Child Care{% endblock %}
+
+{% block navbar %}
+<nav class="navbar">
+    <div class="nav-container">
+        <h1><i class="fas fa-child"></i> SMART CHILD CARE</h1>
+        <div class="nav-links">
+            {% if user.is_authenticated %}
+            <span>Welcome, {{ user.first_name }}!</span>
+            <a href="{% url 'admin_dashboard' %}"><i class="fas fa-user-shield"></i> Admin</a>
+            <a href="{% url 'health_analysis_page' %}"><i class="fas fa-file-medical-alt"></i> Health Analysis</a>
+            <a href="{% url 'education_resources' %}"><i class="fas fa-book"></i> Education</a>
+            <a href="{% url 'logout' %}"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            {% else %}
+            <a href="{% url 'home' %}"><i class="fas fa-home"></i> Home</a>
+            <a href="{% url 'login' %}"><i class="fas fa-sign-in-alt"></i> Login</a>
+            <a href="{% url 'register' %}"><i class="fas fa-user-plus"></i> Register</a>
+            {% endif %}
+        </div>
+    </div>
+</nav>
+{% endblock navbar %}
+
+{% block extra_css %}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+    :root {
+        --primary-green: #10b981;
+        --primary-dark: #059669;
+        --bg-green: #f0fdf4;
+        --text-dark: #1e293b;
+        --text-muted: #64748b;
+        --card-bg: #ffffff;
+        --danger: #ef4444;
+        --warning: #f59e0b;
+        --info: #3b82f6;
+        --success: #10b981;
+    }
+
+    body {
+        font-family: 'Inter', sans-serif;
+        background-color: var(--bg-green) !important;
+        min-height: 100vh;
+        margin: 0;
+        color: var(--text-dark);
+    }
+
+    .main-content {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 40px 20px;
+        animation: fadeIn 0.8s ease-out;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Admin Header */
+    .admin-header {
+        background: var(--card-bg);
+        padding: 40px;
+        border-radius: 32px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        margin-bottom: 32px;
+        border: 1px solid #e2e8f0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .admin-header-text h1 {
+        color: var(--text-dark);
+        font-size: 2.25rem;
+        font-weight: 800;
+        margin-bottom: 8px;
+        letter-spacing: -0.025em;
+    }
+
+    .admin-header-text p {
+        color: var(--text-muted);
+        font-size: 1.1rem;
+        font-weight: 500;
+    }
+
+    /* Stats Grid */
+    .admin-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 24px;
+        margin-bottom: 32px;
+    }
+
+    .stat-card {
+        background: var(--card-bg);
+        padding: 32px;
+        border-radius: 24px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        border: 1px solid #e2e8f0;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 24px;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05);
+    }
+
+    .stat-icon {
+        width: 72px;
+        height: 72px;
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.75rem;
+        flex-shrink: 0;
+    }
+
+    .stat-icon.red { background: #fef2f2; color: #ef4444; }
+    .stat-icon.blue { background: #eff6ff; color: #3b82f6; }
+    .stat-icon.green { background: #f0fdf4; color: #10b981; }
+    .stat-icon.purple { background: #f5f3ff; color: #8b5cf6; }
+
+    .stat-value {
+        font-size: 2rem;
+        font-weight: 800;
+        color: var(--text-dark);
+        line-height: 1;
+    }
+
+    .stat-label {
+        color: var(--text-muted);
+        font-size: 0.95rem;
+        font-weight: 600;
+        margin-top: 4px;
+        text-transform: uppercase;
+        letter-spacing: 0.025em;
+    }
+
+    /* Sections */
+    .admin-section {
+        background: var(--card-bg);
+        padding: 32px;
+        border-radius: 32px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        border: 1px solid #e2e8f0;
+        margin-bottom: 32px;
+    }
+
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    .section-header h2 {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: var(--text-dark);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .section-header h2 i {
+        color: var(--primary-green);
+    }
+
+    /* Child Management Grid */
+    .child-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+    }
+
+    .child-column-title {
+        font-size: 1.125rem;
+        font-weight: 700;
+        margin-bottom: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .badge {
+        font-size: 0.75rem;
+        font-weight: 700;
+        padding: 4px 12px;
+        border-radius: 100px;
+    }
+
+    .badge-success { background: #d1fae5; color: #065f46; }
+    .badge-danger { background: #fee2e2; color: #991b1b; }
+
+    .item-card {
+        background: #f8fafc;
+        border: 1px solid #f1f5f9;
+        border-radius: 20px;
+        padding: 20px;
+        margin-bottom: 16px;
+        transition: all 0.2s ease;
+    }
+
+    .item-card:hover {
+        background: white;
+        border-color: var(--primary-green);
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+    }
+
+    .item-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 12px;
+    }
+
+    .item-title {
+        font-weight: 700;
+        font-size: 1.1rem;
+        color: var(--text-dark);
+    }
+
+    .item-meta {
+        font-size: 0.875rem;
+        color: var(--text-muted);
+    }
+
+    .special-needs-box {
+        background: #fee2e2;
+        border: 1px solid #fecaca;
+        color: #991b1b;
+        padding: 12px;
+        border-radius: 12px;
+        font-size: 0.875rem;
+        margin-top: 12px;
+        font-weight: 500;
+    }
+
+    .action-group {
+        display: flex;
+        gap: 8px;
+        justify-content: flex-end;
+        margin-top: 16px;
+    }
+
+    /* Buttons */
+    .btn {
+        padding: 10px 16px;
+        border-radius: 10px;
+        font-size: 0.875rem;
+        font-weight: 700;
+        text-decoration: none;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+        border: none;
+        font-family: inherit;
+    }
+
+    .btn-primary { background: var(--primary-green); color: white; }
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    .btn-danger { background: #fee2e2; color: #ef4444; }
+    .btn-danger:hover { background: #ef4444; color: white; }
+
+    .btn-warning { background: #fef3c7; color: #d97706; }
+    .btn-warning:hover { background: #f59e0b; color: white; }
+
+    .btn-outline { background: white; border: 1px solid #e2e8f0; color: var(--text-muted); }
+    .btn-outline:hover { border-color: var(--primary-green); color: var(--primary-green); }
+
+    /* Bulk Action Bar */
+    .bulk-action-bar {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        background: #f8fafc;
+        padding: 8px 16px;
+        border-radius: 12px;
+        border: 1px solid #f1f5f9;
+    }
+
+    .checkbox-label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        cursor: pointer;
+    }
+
+    @media (max-width: 1024px) {
+        .child-grid { grid-template-columns: 1fr; }
+        .admin-sections { grid-template-columns: 1fr; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="main-content">
+    <!-- Admin Header -->
+    <div class="admin-header">
+        <div class="admin-header-text">
+            <h1>Control Panel</h1>
+            <p>System-wide management for users and developmental resources.</p>
+        </div>
+        <div>
+            <span class="updated-info" style="display: flex; align-items: center; gap: 8px; background: #f0fdf4; color: #059669; padding: 12px 20px; border-radius: 100px; font-weight: 700; border: 1px solid #d1fae5;">
+                <i class="fas fa-shield-check"></i> System Administrator
+            </span>
+        </div>
+    </div>
+
+    <!-- Admin Stats -->
+    <div class="admin-stats">
+        <div class="stat-card">
+            <div class="stat-icon blue"><i class="fas fa-users"></i></div>
+            <div>
+                <div class="stat-value">{{ users.count }}</div>
+                <div class="stat-label">Total Users</div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon purple"><i class="fas fa-baby"></i></div>
+            <div>
+                <div class="stat-value">{{ total_children }}</div>
+                <div class="stat-label">Child Profiles</div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon green"><i class="fas fa-book-bookmark"></i></div>
+            <div>
+                <div class="stat-value">{{ resources.count }}</div>
+                <div class="stat-label">Learning Assets</div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon red"><i class="fas fa-universal-access"></i></div>
+            <div>
+                <div class="stat-value">{{ children_with_disabilities_count }}</div>
+                <div class="stat-label">Support Profiles</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Children Management Section -->
+    <div class="admin-section">
+        <div class="section-header">
+            <h2><i class="fas fa-children"></i> Developmental Monitoring</h2>
+        </div>
+        
+        <div class="child-grid">
+            <!-- Normal Children Column -->
+            <div>
+                <div class="child-column-title" style="color: var(--primary-dark);">
+                    <span>Standard Journey</span>
+                    <span class="badge badge-success">{{ normal_children.count }} Profiles</span>
+                </div>
+                <div class="item-list">
+                    {% for child in normal_children %}
+                    <div class="item-card">
+                        <div class="item-header">
+                            <div class="item-title">{{ child.child_name }}</div>
+                            <div class="badge badge-success">{{ child.get_age_in_months }} Months</div>
+                        </div>
+                        <div class="item-meta">
+                            <i class="fas fa-user-friends"></i> Parent: {{ child.user.first_name }} ({{ child.user.email }})
+                        </div>
+                        <div class="action-group">
+                            <a href="{% url 'growth_list' child.id %}" class="btn btn-primary" style="padding: 8px 12px; font-size: 0.75rem;">
+                                <i class="fas fa-chart-line"></i> Analytics
+                            </a>
+                            <a href="{% url 'smart_reminders_entry' %}?cid={{ child.id }}" class="btn btn-warning" style="padding: 8px 12px; font-size: 0.75rem;">
+                                <i class="fas fa-bell"></i> Alerts
+                            </a>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div style="text-align: center; padding: 40px; color: var(--text-muted); background: #f8fafc; border-radius: 20px; border: 2px dashed #e2e8f0;">
+                        <i class="fas fa-baby" style="font-size: 2rem; margin-bottom: 12px; opacity: 0.3;"></i>
+                        <p>No standard profiles indexed.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Children with Disabilities Column -->
+            <div>
+                <div class="child-column-title" style="color: #dc2626;">
+                    <span>Specialized Care</span>
+                    <span class="badge badge-danger">{{ children_with_disabilities.count }} Profiles</span>
+                </div>
+                <div class="item-list">
+                    {% for child in children_with_disabilities %}
+                    <div class="item-card">
+                        <div class="item-header">
+                            <div class="item-title" style="color: #991b1b;">{{ child.child_name }}</div>
+                            <div class="badge badge-danger">{{ child.get_age_in_months }} Months</div>
+                        </div>
+                        <div class="item-meta">
+                            <i class="fas fa-user-friends"></i> Parent: {{ child.user.first_name }} ({{ child.user.email }})
+                        </div>
+                        <div class="special-needs-box">
+                            <i class="fas fa-circle-exclamation"></i> <strong>Condition:</strong> {{ child.disabilities }}
+                        </div>
+                        <div class="action-group">
+                            <a href="{% url 'growth_list' child.id %}" class="btn btn-primary" style="padding: 8px 12px; font-size: 0.75rem; background: #dc2626;">
+                                <i class="fas fa-chart-line"></i> Analytics
+                            </a>
+                            <a href="{% url 'smart_reminders_entry' %}?cid={{ child.id }}" class="btn btn-warning" style="padding: 8px 12px; font-size: 0.75rem;">
+                                <i class="fas fa-bell"></i> Alerts
+                            </a>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div style="text-align: center; padding: 40px; color: var(--text-muted); background: #f8fafc; border-radius: 20px; border: 2px dashed #e2e8f0;">
+                        <i class="fas fa-universal-access" style="font-size: 2rem; margin-bottom: 12px; opacity: 0.3;"></i>
+                        <p>No specialized profiles indexed.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Management Sections Row -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 32px;">
+        <!-- Users Management -->
+        <div class="admin-section">
+            <div class="section-header">
+                <h2><i class="fas fa-user-gear"></i> User Membership</h2>
+            </div>
+            <div class="item-list" style="display: flex; flex-direction: column; gap: 12px;">
+                {% for user in users %}
+                <div class="item-card" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0; padding: 16px 20px;">
+                    <div>
+                        <div class="item-title">{{ user.first_name }} {{ user.last_name }}</div>
+                        <div class="item-meta">{{ user.email }}</div>
+                    </div>
+                    <div>
+                        <a href="{% url 'admin_delete_user' user.id %}" class="btn btn-danger"
+                            onclick="return confirm('Secure confirmation: Delete this user and all associated child profiles?')">
+                            <i class="fas fa-user-xmark"></i>
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Resources Management -->
+        <div class="admin-section">
+            <div class="section-header">
+                <h2><i class="fas fa-folder-tree"></i> Content Library</h2>
+                <div class="bulk-action-bar">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="select-all-resources"> Select
+                    </label>
+                    <button id="btn-bulk-delete" class="btn btn-danger" style="display: none; padding: 6px 12px; font-size: 0.7rem;">
+                        <i class="fas fa-trash-can"></i> Bulk Delete (<span id="selected-count">0</span>)
+                    </button>
+                    <a href="{% url 'admin_resources' %}" class="btn btn-outline" style="padding: 6px 12px; font-size: 0.75rem;">See All</a>
+                </div>
+            </div>
+            
+            <a href="{% url 'admin_add_resource' %}?next=/admin-dashboard/" class="btn btn-primary" style="width: 100%; justify-content: center; margin-bottom: 20px; padding: 14px;">
+                <i class="fas fa-plus-circle"></i> Index New Resource
+            </a>
+
+            <div class="item-list" style="display: flex; flex-direction: column; gap: 12px;">
+                {% for resource in resources %}
+                <div class="item-card" style="margin-bottom: 0; padding: 16px 20px;">
+                    <div style="display: flex; gap: 16px; align-items: flex-start;">
+                        <input type="checkbox" class="resource-checkbox" data-id="{{ resource.id }}" style="margin-top: 4px;">
+                        <div style="flex: 1;">
+                            <div class="item-title" style="font-size: 1rem;">{{ resource.title }}</div>
+                            <div class="item-meta">{{ resource.description|truncatechars:60 }}</div>
+                            <div class="action-group" style="margin-top: 12px;">
+                                <a href="{% url 'admin_edit_resource' resource.id %}?next=/admin-dashboard/" class="btn btn-outline" style="padding: 6px 12px; font-size: 0.7rem;">
+                                    <i class="fas fa-pen-to-square"></i>
+                                </a>
+                                <a href="{% url 'admin_delete_resource' resource.id %}?next=/admin-dashboard/" class="btn btn-danger" style="padding: 6px 12px; font-size: 0.7rem;"
+                                    onclick="return confirm('Delete this educational asset?')">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <p style="text-align: center; color: var(--text-muted); padding: 40px;">Learning center is currently empty.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const selectAll = document.getElementById('select-all-resources');
+        const checkboxes = document.querySelectorAll('.resource-checkbox');
+        const bulkDeleteBtn = document.getElementById('btn-bulk-delete');
+        const selectedCountSpan = document.getElementById('selected-count');
+
+        function updateBulkUI() {
+            const selected = Array.from(checkboxes).filter(cb => cb.checked);
+            selectedCountSpan.textContent = selected.length;
+            bulkDeleteBtn.style.display = selected.length > 0 ? 'inline-flex' : 'none';
+            selectAll.checked = selected.length === checkboxes.length && checkboxes.length > 0;
+        }
+
+        selectAll.addEventListener('change', function() {
+            checkboxes.forEach(cb => {
+                cb.checked = selectAll.checked;
+            });
+            updateBulkUI();
+        });
+
+        checkboxes.forEach(cb => {
+            cb.addEventListener('change', updateBulkUI);
+        });
+
+        bulkDeleteBtn.addEventListener('click', function() {
+            const selectedIds = Array.from(checkboxes)
+                .filter(cb => cb.checked)
+                .map(cb => parseInt(cb.dataset.id));
+            
+            if (selectedIds.length === 0) return;
+            
+            if (confirm(`ADMIN: Execute permanent bulk deletion of ${selectedIds.length} resources?`)) {
+                fetch('{% url "admin_bulk_delete_resources" %}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': '{{ csrf_token }}'
+                    },
+                    body: JSON.stringify({ ids: selectedIds })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        location.reload();
+                    } else {
+                        alert('System Error: ' + data.error);
+                    }
+                })
+                .catch(error => {
+                    console.error('Network Error:', error);
+                    alert('Communication error with admin server.');
+                });
+            }
+        });
+    });
+</script>
+{% endblock %}
+
+{% block footer %}{% endblock %}

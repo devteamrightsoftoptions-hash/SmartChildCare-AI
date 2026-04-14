@@ -1,0 +1,348 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Overall Summary - {{ child.child_name }} | SMART CHILD CARE{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary: #6366f1;
+        --secondary: #a855f7;
+        --success: #22c55e;
+        --warning: #eab308;
+        --danger: #ef4444;
+        --bg: #f8fafc;
+        --card-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+    }
+
+    body {
+        background-color: var(--bg);
+        font-family: 'Inter', 'Poppins', sans-serif;
+        color: #1e293b;
+    }
+
+    .main-container {
+        max-width: 1200px;
+        margin: 2rem auto;
+        padding: 0 1.5rem;
+    }
+
+    .dashboard-header {
+        background: white;
+        padding: 2rem;
+        border-radius: 1.5rem;
+        box-shadow: var(--card-shadow);
+        margin-bottom: 2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 4px solid var(--primary);
+    }
+
+    .child-profile {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+    }
+
+    .avatar-circle {
+        width: 64px;
+        height: 64px;
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.5rem;
+        font-weight: 700;
+        box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+    }
+
+    .header-text h1 {
+        font-size: 1.75rem;
+        font-weight: 800;
+        margin: 0;
+        color: #0f172a;
+    }
+
+    .header-text p {
+        color: #64748b;
+        margin: 0.25rem 0 0 0;
+        font-size: 0.95rem;
+    }
+
+    .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 2rem;
+    }
+
+    .summary-card {
+        background: white;
+        border-radius: 1.5rem;
+        padding: 2rem;
+        box-shadow: var(--card-shadow);
+        display: flex;
+        flex-direction: column;
+        transition: transform 0.3s ease;
+    }
+
+    .summary-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .card-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .icon-box {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+        color: white;
+    }
+
+    .vax-icon { background: var(--success); }
+    .growth-icon { background: var(--primary); }
+    .milestone-icon { background: var(--warning); }
+
+    .card-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #1e293b;
+    }
+
+    .progress-section {
+        flex-grow: 1;
+        margin-bottom: 1.5rem;
+    }
+
+    .progress-bar-container {
+        width: 100%;
+        height: 12px;
+        background: #f1f5f9;
+        border-radius: 6px;
+        overflow: hidden;
+        margin-bottom: 0.5rem;
+    }
+
+    .progress-bar-fill {
+        height: 100%;
+        border-radius: 6px;
+        transition: width 1s ease-out;
+    }
+
+    .stat-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 0.75rem;
+        font-size: 0.9rem;
+    }
+
+    .stat-label { color: #64748b; }
+    .stat-value { font-weight: 600; color: #1e293b; }
+
+    .action-btn {
+        display: block;
+        width: 100%;
+        padding: 0.875rem;
+        border-radius: 1rem;
+        text-align: center;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.9rem;
+        transition: all 0.2s;
+    }
+
+    .vax-btn { background: #dcfce7; color: #166534; }
+    .growth-btn { background: #dbeafe; color: #1e40af; }
+    .milestone-btn { background: #fef9c3; color: #854d0e; }
+
+    .vax-btn:hover { background: #22c55e; color: white; }
+    .growth-btn:hover { background: #6366f1; color: white; }
+    .milestone-btn:hover { background: #eab308; color: white; }
+
+    .who-badge {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        margin-bottom: 1rem;
+    }
+
+    .status-normal { background: #dcfce7; color: #166534; }
+    .status-alert { background: #fee2e2; color: #991b1b; }
+
+    .milestone-mini-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.5rem;
+        margin-top: 1rem;
+    }
+
+    .mini-stat {
+        background: #f8fafc;
+        padding: 0.75rem;
+        border-radius: 0.75rem;
+        text-align: center;
+    }
+
+    .mini-value { font-size: 1rem; font-weight: 700; display: block; }
+    .mini-label { font-size: 0.7rem; color: #64748b; text-transform: uppercase; }
+
+    @media (max-width: 1024px) {
+        .summary-grid { grid-template-columns: 1fr; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="main-container">
+    <div class="dashboard-header">
+        <div class="child-profile">
+            <div class="avatar-circle">
+                {{ child.child_name|slice:":1" }}
+            </div>
+            <div class="header-text">
+                <h1>{{ child.child_name }}'s Health Summary</h1>
+                <p>Overall development and wellness overview</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="summary-grid">
+        <!-- Vaccination Column -->
+        <div class="summary-card">
+            <div class="card-header">
+                <div class="icon-box vax-icon"><i class="fas fa-syringe"></i></div>
+                <h2 class="card-title">Immunizations</h2>
+            </div>
+            
+            <div class="progress-section">
+                <div class="stat-row">
+                    <span class="stat-label">Total Progress</span>
+                    <span class="stat-value">{{ vax_progress }}%</span>
+                </div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar-fill" style="width: {{ vax_progress }}%; background: var(--success);"></div>
+                </div>
+                
+                <div class="stat-row" style="margin-top: 1rem;">
+                    <span class="stat-label">Administered</span>
+                    <span class="stat-value">{{ completed_vax }}</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Overdue</span>
+                    <span class="stat-value" style="color: var(--danger);">{{ overdue_vax }}</span>
+                </div>
+                
+                {% if next_vax %}
+                <div style="background: #f0fdf4; padding: 1rem; border-radius: 1rem; margin-top: 1.5rem; border: 1px dashed var(--success);">
+                    <p style="margin:0; font-size: 0.75rem; color: #166534; font-weight: 600;">UPCOMING VACCINE</p>
+                    <p style="margin: 4px 0 0; font-weight: 700; color: #1e293b;">{{ next_vax.vaccine_schedule.vaccine_name }}</p>
+                    <p style="margin: 2px 0 0; font-size: 0.85rem; color: #64748b;">Due on {{ next_vax.scheduled_date|date:"M d, Y" }}</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <a href="{% url 'vaccination_schedule' child.id %}" class="action-btn vax-btn">Full Vaccination Schedule</a>
+        </div>
+
+        <!-- Growth Column -->
+        <div class="summary-card">
+            <div class="card-header">
+                <div class="icon-box growth-icon"><i class="fas fa-chart-line"></i></div>
+                <h2 class="card-title">Growth & WHO</h2>
+            </div>
+
+            <div class="progress-section">
+                <div class="who-badge {% if growth_analysis.status == 'Normal Weight' %}status-normal{% else %}status-alert{% endif %}">
+                    WHO Status: {{ growth_analysis.status }}
+                </div>
+
+                {% if latest_growth %}
+                <div class="stat-row">
+                    <span class="stat-label">Current Weight</span>
+                    <span class="stat-value">{{ latest_growth.weight }} kg</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Comparison to Median</span>
+                    <span class="stat-value" style="color: {% if growth_analysis.weight_diff < 0 %}var(--danger){% else %}var(--success){% endif %}">
+                        {{ growth_analysis.weight_diff|default:"0" }} kg
+                    </span>
+                </div>
+                
+                <div class="stat-row" style="margin-top: 0.75rem;">
+                    <span class="stat-label">Current Height</span>
+                    <span class="stat-value">{{ latest_growth.height }} cm</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Comparison to Median</span>
+                    <span class="stat-value" style="color: {% if growth_analysis.height_diff < 0 %}var(--danger){% else %}var(--success){% endif %}">
+                        {{ growth_analysis.height_diff|default:"0" }} cm
+                    </span>
+                </div>
+                {% else %}
+                <p style="text-align: center; color: #64748b; font-style: italic; margin-top: 2rem;">No growth records yet. Add a record to see WHO comparison.</p>
+                {% endif %}
+                
+                <div style="background: #eff6ff; padding: 1rem; border-radius: 1rem; margin-top: 1.5rem;">
+                    <p style="margin:0; font-size: 0.85rem; color: #1e40af; line-height: 1.4;">
+                        <i class="fas fa-info-circle"></i> Tracking height and weight helps ensure healthy development according to global standards.
+                    </p>
+                </div>
+            </div>
+
+            <a href="{% url 'growth_list' child.id %}" class="action-btn growth-btn">View Detailed Growth</a>
+        </div>
+
+        <!-- Milestones Column -->
+        <div class="summary-card">
+            <div class="card-header">
+                <div class="icon-box milestone-icon"><i class="fas fa-star"></i></div>
+                <h2 class="card-title">Milestones</h2>
+            </div>
+
+            <div class="progress-section">
+                <p style="color: #64748b; font-size: 0.875rem; margin-bottom: 1.5rem;">Developmental progress by age group:</p>
+                
+                {% for group in milestone_summary|slice:":4" %}
+                <div style="margin-bottom: 1rem;">
+                    <div class="stat-row" style="margin-bottom: 0.25rem;">
+                        <span class="stat-label" style="font-size: 0.8rem;">{{ group.label }}</span>
+                        <span class="stat-value" style="font-size: 0.8rem;">{{ group.percent }}%</span>
+                    </div>
+                    <div class="progress-bar-container" style="height: 6px;">
+                        <div class="progress-bar-fill" style="width: {{ group.percent }}%; background: var(--warning);"></div>
+                    </div>
+                </div>
+                {% endfor %}
+
+                <div class="milestone-mini-grid">
+                    <div class="mini-stat">
+                        <span class="mini-value">{{ achieved_milestones }}</span>
+                        <span class="mini-label">Achieved</span>
+                    </div>
+                    <div class="mini-stat">
+                        <span class="mini-value">{{ total_milestones }}</span>
+                        <span class="mini-label">Total Tracked</span>
+                    </div>
+                </div>
+            </div>
+
+            <a href="{% url 'milestones_overview' child.id %}" class="action-btn milestone-btn">Explore Milestones</a>
+        </div>
+    </div>
+</div>
+{% block footer %}{% endblock %}
+{% endblock %}

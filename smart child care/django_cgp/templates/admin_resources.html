@@ -1,0 +1,592 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Resources | Smart Child Care{% endblock %}
+
+{% block extra_css %}
+<style>
+.admin-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.admin-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 2rem;
+    border-radius: 20px;
+    margin-bottom: 2rem;
+    box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.admin-header h1 {
+    margin: 0;
+    font-size: 2rem;
+    font-weight: 600;
+}
+
+.add-resource-btn {
+    background: white;
+    color: #667eea;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.3s ease;
+}
+
+.add-resource-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(255, 255, 255, 0.3);
+}
+
+.resources-table {
+    background: white;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.table th {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    padding: 1rem;
+    text-align: left;
+    font-weight: 600;
+    border: none;
+}
+
+.table td {
+    padding: 1rem;
+    border-bottom: 1px solid #e5e7eb;
+    vertical-align: middle;
+}
+
+.table tr:last-child td {
+    border-bottom: none;
+}
+
+.table tr:hover {
+    background: #f9fafb;
+}
+
+.section-badge {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 15px;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.action-btn {
+    padding: 0.5rem 1rem;
+    border: none;
+    border-radius: 8px;
+    font-weight: 500;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    font-size: 0.9rem;
+}
+
+.edit-btn {
+    background: #3b82f6;
+    color: white;
+}
+
+.edit-btn:hover {
+    background: #2563eb;
+    transform: translateY(-1px);
+}
+
+.delete-btn {
+    background: #ef4444;
+    color: white;
+}
+
+.delete-btn:hover {
+    background: #dc2626;
+    transform: translateY(-1px);
+}
+
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: white;
+    text-decoration: none;
+    opacity: 0.9;
+    transition: opacity 0.3s ease;
+}
+
+.back-link:hover {
+    opacity: 1;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 3rem;
+    color: #6b7280;
+}
+
+.empty-state i {
+    font-size: 4rem;
+    color: #d1d5db;
+    margin-bottom: 1rem;
+}
+
+/* Modal Styles */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.5);
+}
+
+.modal-content {
+    background-color: white;
+    margin: 5% auto;
+    padding: 2rem;
+    border-radius: 20px;
+    width: 90%;
+    max-width: 500px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.modal-header h3 {
+    margin: 0;
+    color: #1f2937;
+}
+
+.close {
+    color: #6b7280;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    border: none;
+    background: none;
+}
+
+.close:hover {
+    color: #374151;
+}
+
+.form-group {
+    margin-bottom: 1rem;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+    color: #374151;
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select {
+    width: 100%;
+    padding: 0.75rem;
+    border: 2px solid #e5e7eb;
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: border-color 0.3s ease;
+}
+
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: #667eea;
+}
+
+.form-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: flex-end;
+    margin-top: 1.5rem;
+}
+
+.btn-cancel {
+    background: #6b7280;
+    color: white;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.btn-save {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+@media (max-width: 768px) {
+    .admin-container {
+        padding: 10px;
+    }
+    
+    .admin-header {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+    }
+    
+    .action-buttons {
+        flex-direction: column;
+    }
+    
+    .table {
+        font-size: 0.9rem;
+    }
+    
+    .table th,
+    .table td {
+        padding: 0.5rem;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="admin-container">
+    <div class="admin-header">
+        <div>
+            <h1>Educational Resources</h1>
+            <p>Manage educational content for parents</p>
+        </div>
+        <div>
+            <a href="{% url 'admin_dashboard' %}" class="back-link">
+                <i class="fas fa-arrow-left"></i>
+                Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+    <div class="resources-table">
+        {% if resources %}
+            <div id="bulk-delete-bar" style="padding: 1rem; background: #f8fafc; border-bottom: 1px solid #e5e7eb; display: none; align-items: center; gap: 1rem;">
+                <span style="font-size: 0.9rem; font-weight: 500; color: #64748b;">
+                    <span id="selected-count-main">0</span> resources selected
+                </span>
+                <button id="btn-bulk-delete-main" class="action-btn delete-btn" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;">
+                    <i class="fas fa-trash"></i> Delete Selected
+                </button>
+            </div>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th style="width: 40px; text-align: center;">
+                            <input type="checkbox" id="select-all-main">
+                        </th>
+                        <th>Category</th>
+                        <th>Title</th>
+                        <th>Description</th>
+                        <th>URL</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for resource in resources %}
+                        <tr>
+                            <td style="text-align: center;">
+                                <input type="checkbox" class="resource-checkbox-main" data-id="{{ resource.id }}">
+                            </td>
+                            <td>
+                                <span class="section-badge">{{ resource.get_category_display }}</span>
+                            </td>
+                            <td>
+                                <strong>{{ resource.title }}</strong>
+                            </td>
+                            <td>
+                                <span style="color: #6b7280; font-size: 0.9rem;">
+                                    {{ resource.description|truncatewords:15 }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if resource.url %}
+                                    <a href="{{ resource.url }}" target="_blank" style="color: #667eea; text-decoration: none;">
+                                        <i class="fas fa-external-link-alt"></i> Link
+                                    </a>
+                                {% else %}
+                                    <span style="color: #9ca3af;">No URL</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="action-btn edit-btn" onclick="openEditModal({{ resource.id }})">
+                                        <i class="fas fa-edit"></i>
+                                        Edit
+                                    </button>
+                                    <button class="action-btn delete-btn" onclick="openDeleteModal({{ resource.id }}, '{{ resource.title|escapejs }}')">
+                                        <i class="fas fa-trash"></i>
+                                        Delete
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="empty-state">
+                <i class="fas fa-book-open"></i>
+                <h3>No Educational Resources</h3>
+                <p>Start by adding your first educational resource.</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <div style="text-align: center; margin-top: 2rem;">
+        <a href="{% url 'admin_add_resource' %}" class="add-resource-btn">
+            <i class="fas fa-plus"></i>
+            Add New Resource
+        </a>
+    </div>
+</div>
+
+<!-- Edit Modal -->
+<div id="editModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Edit Educational Resource</h3>
+            <button class="close" onclick="closeEditModal()">&times;</button>
+        </div>
+        <form id="editForm" method="POST">
+            {% csrf_token %}
+            <input type="hidden" id="editResourceId" name="resource_id">
+            
+            <div class="form-group">
+                <label for="editSection">Category</label>
+                <select id="editSection" name="category" required>
+                    <option value="nutrition">Nutrition & Feeding</option>
+                    <option value="development">Child Development</option>
+                    <option value="health">Health & Wellness</option>
+                    <option value="safety">Safety & First Aid</option>
+                    <option value="sleep">Sleep & Rest</option>
+                    <option value="behavior">Behavior & Discipline</option>
+                    <option value="education">Early Learning</option>
+                    <option value="exercise">Physical Activity</option>
+                    <option value="mental_health">Mental Health</option>
+                    <option value="parenting">Parenting Tips</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="editTitle">Title</label>
+                <input type="text" id="editTitle" name="title" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="editDescription">Description</label>
+                <textarea id="editDescription" name="description" rows="4" required></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="editUrl">URL</label>
+                <input type="url" id="editUrl" name="url" placeholder="https://example.com">
+            </div>
+            
+            <div class="form-actions">
+                <button type="button" class="btn-cancel" onclick="closeEditModal()">Cancel</button>
+                <button type="submit" class="btn-save">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div id="deleteModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Confirm Delete</h3>
+            <button class="close" onclick="closeDeleteModal()">&times;</button>
+        </div>
+        <input type="hidden" id="deleteResourceId">
+        <p>Are you sure you want to delete "<span id="deleteResourceName"></span>"?</p>
+        <p style="color: #ef4444; font-weight: 500;">This action cannot be undone.</p>
+        
+        <div class="form-actions">
+            <button class="btn-cancel" onclick="closeDeleteModal()">Cancel</button>
+            <button class="delete-btn" onclick="confirmDelete()">
+                <i class="fas fa-trash"></i>
+                Delete Resource
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+// Resource data cache
+const resourcesData = {{ resources_json|safe }};
+
+function openEditModal(resourceId) {
+    const resource = resourcesData.find(function(r) { return r.id === resourceId; });
+    if (resource) {
+        document.getElementById('editResourceId').value = resource.id;
+        document.getElementById('editSection').value = resource.category;
+        document.getElementById('editTitle').value = resource.title;
+        document.getElementById('editDescription').value = resource.description;
+        document.getElementById('editUrl').value = resource.url || '';
+        
+        document.getElementById('editModal').style.display = 'block';
+    }
+}
+
+function closeEditModal() {
+    document.getElementById('editModal').style.display = 'none';
+}
+
+function openDeleteModal(resourceId, resourceTitle) {
+    document.getElementById('deleteResourceId').value = resourceId;
+    document.getElementById('deleteResourceName').textContent = resourceTitle;
+    document.getElementById('deleteModal').style.display = 'block';
+}
+
+function closeDeleteModal() {
+    document.getElementById('deleteModal').style.display = 'none';
+}
+
+function confirmDelete() {
+    var resourceId = document.getElementById('deleteResourceId').value;
+    window.location.href = '/admin-dashboard/resources/delete/' + resourceId + '/';
+}
+
+// Handle edit form submission
+document.getElementById('editForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    var formData = new FormData(this);
+    var resourceId = formData.get('resource_id');
+    
+    fetch('/admin-dashboard/resources/edit/' + resourceId + '/', {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-CSRFToken': formData.get('csrfmiddlewaretoken')
+        }
+    })
+    .then(function(response) { return response.json(); })
+    .then(function(data) {
+        if (data.success) {
+            location.reload();
+        } else {
+            alert('Error updating resource: ' + (data.error || 'Unknown error'));
+        }
+    })
+    .catch(function(error) {
+        console.error('Error:', error);
+        alert('Error updating resource');
+    });
+});
+
+document.addEventListener('DOMContentLoaded', function() {
+    const selectAll = document.getElementById('select-all-main');
+    const checkboxes = document.querySelectorAll('.resource-checkbox-main');
+    const bulkBar = document.getElementById('bulk-delete-bar');
+    const bulkDeleteBtn = document.getElementById('btn-bulk-delete-main');
+    const selectedCountSpan = document.getElementById('selected-count-main');
+
+    function updateBulkUI() {
+        const selected = Array.from(checkboxes).filter(cb => cb.checked);
+        selectedCountSpan.textContent = selected.length;
+        bulkBar.style.display = selected.length > 0 ? 'flex' : 'none';
+        if (selectAll) {
+            selectAll.checked = selected.length === checkboxes.length && checkboxes.length > 0;
+        }
+    }
+
+    if (selectAll) {
+        selectAll.addEventListener('change', function() {
+            checkboxes.forEach(cb => {
+                cb.checked = selectAll.checked;
+            });
+            updateBulkUI();
+        });
+    }
+
+    checkboxes.forEach(cb => {
+        cb.addEventListener('change', updateBulkUI);
+    });
+
+    if (bulkDeleteBtn) {
+        bulkDeleteBtn.addEventListener('click', function() {
+            const selectedIds = Array.from(checkboxes)
+                .filter(cb => cb.checked)
+                .map(cb => parseInt(cb.dataset.id));
+            
+            if (selectedIds.length === 0) return;
+            
+            if (confirm(`Are you sure you want to delete ${selectedIds.length} selected resources?`)) {
+                fetch('{% url "admin_bulk_delete_resources" %}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': '{{ csrf_token }}'
+                    },
+                    body: JSON.stringify({ ids: selectedIds })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        location.reload();
+                    } else {
+                        alert('Error: ' + data.error);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('An error occurred while deleting resources.');
+                });
+            }
+        });
+    }
+});
+
+// Close modals when clicking outside
+window.onclick = function(event) {
+    if (event.target.className === 'modal') {
+        event.target.style.display = 'none';
+    }
+}
+</script>
+{% endblock %}

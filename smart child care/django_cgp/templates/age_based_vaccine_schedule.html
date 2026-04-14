@@ -1,0 +1,663 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Vaccination Schedule - {{ child.child_name }} | SMART CHILD CARE{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        font-family: 'Inter', sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        margin: 0;
+        padding: 20px;
+    }
+
+    .main-content {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .header {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        padding: 2rem;
+        border-radius: 20px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        margin-bottom: 2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .child-info h1 {
+        color: #333;
+        font-size: 2.5rem;
+        margin-bottom: 0.5rem;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .child-info p {
+        color: #666;
+        margin: 0;
+        font-size: 1.1rem;
+    }
+
+    .summary-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .summary-card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        padding: 1.5rem;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        text-align: center;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .summary-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+    }
+
+    .summary-card h3 {
+        color: #667eea;
+        font-size: 2.5rem;
+        margin: 0;
+        font-weight: 700;
+    }
+
+    .summary-card p {
+        color: #666;
+        margin: 0.5rem 0 0 0;
+        font-size: 1rem;
+    }
+
+    .summary-card.total {
+        border-top: 4px solid #667eea;
+    }
+
+    .summary-card.administered {
+        border-top: 4px solid #28a745;
+    }
+
+    .summary-card.overdue {
+        border-top: 4px solid #dc3545;
+    }
+
+    .summary-card.due {
+        border-top: 4px solid #ffc107;
+    }
+
+    .vaccine-container {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 2rem;
+        margin-bottom: 2rem;
+    }
+
+    .schedule-section,
+    .alerts-section {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        padding: 2rem;
+        border-radius: 20px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+    }
+
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+    }
+
+    .section-title {
+        color: #333;
+        font-size: 1.8rem;
+        margin: 0;
+        font-weight: 600;
+    }
+
+    .update-btn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 25px;
+        text-decoration: none;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .update-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+    }
+
+    .vaccine-list {
+        max-height: 600px;
+        overflow-y: auto;
+        padding-right: 10px;
+    }
+
+    .vaccine-list::-webkit-scrollbar {
+        width: 8px;
+    }
+
+    .vaccine-list::-webkit-scrollbar-track {
+        background: rgba(0, 0, 0, 0.05);
+        border-radius: 10px;
+    }
+
+    .vaccine-list::-webkit-scrollbar-thumb {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        border-radius: 10px;
+    }
+
+    .vaccine-item {
+        background: #f8f9fa;
+        padding: 1.5rem;
+        border-radius: 15px;
+        margin-bottom: 1rem;
+        border-left: 5px solid #e9ecef;
+        transition: all 0.3s ease;
+    }
+
+    .vaccine-item:hover {
+        transform: translateX(5px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .vaccine-item.administered {
+        border-left-color: #28a745;
+        background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+    }
+
+    .vaccine-item.overdue {
+        border-left-color: #dc3545;
+        background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+    }
+
+    .vaccine-item.due {
+        border-left-color: #ffc107;
+        background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+    }
+
+    .vaccine-item.not_due {
+        border-left-color: #6c757d;
+        background: linear-gradient(135deg, #e9ecef 0%, #dee2e6 100%);
+    }
+
+    .vaccine-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 1rem;
+    }
+
+    .vaccine-name {
+        font-weight: 600;
+        color: #333;
+        font-size: 1.2rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .vaccine-type {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 500;
+    }
+
+    .age-info {
+        color: #666;
+        font-size: 0.9rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .vaccine-description {
+        color: #555;
+        font-size: 0.9rem;
+        margin-bottom: 1rem;
+        line-height: 1.4;
+    }
+
+    .vaccine-dates {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .date-info {
+        display: flex;
+        flex-direction: column;
+        background: rgba(255, 255, 255, 0.7);
+        padding: 0.5rem 1rem;
+        border-radius: 10px;
+        min-width: 120px;
+    }
+
+    .date-label {
+        font-size: 0.8rem;
+        color: #666;
+        margin-bottom: 0.2rem;
+    }
+
+    .date-value {
+        font-weight: 600;
+        color: #333;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 6px 16px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+
+    .status-administered {
+        background: #28a745;
+        color: white;
+    }
+
+    .status-overdue {
+        background: #dc3545;
+        color: white;
+    }
+
+    .status-due {
+        background: #ffc107;
+        color: #333;
+    }
+
+    .status-not_due {
+        background: #6c757d;
+        color: white;
+    }
+
+    .vaccine-actions {
+        display: flex;
+        gap: 0.5rem;
+        margin-top: 1rem;
+    }
+
+    .action-btn {
+        padding: 8px 16px;
+        border: none;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+    }
+
+    .mark-administered-btn {
+        background: #28a745;
+        color: white;
+    }
+
+    .mark-administered-btn:hover {
+        background: #218838;
+        transform: translateY(-2px);
+    }
+
+    .alert-item {
+        background: #f8f9fa;
+        padding: 1rem;
+        border-radius: 12px;
+        margin-bottom: 1rem;
+        border-left: 4px solid #667eea;
+        transition: all 0.3s ease;
+    }
+
+    .alert-item:hover {
+        transform: translateX(5px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .alert-item.critical {
+        border-left-color: #dc3545;
+        background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+    }
+
+    .alert-item.high {
+        border-left-color: #fd7e14;
+        background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+    }
+
+    .alert-item.medium {
+        border-left-color: #ffc107;
+        background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+    }
+
+    .alert-item.low {
+        border-left-color: #28a745;
+        background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+    }
+
+    .alert-type {
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .alert-message {
+        color: #555;
+        margin-bottom: 0.5rem;
+        line-height: 1.4;
+    }
+
+    .alert-date {
+        font-size: 0.85rem;
+        color: #666;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .priority-badge {
+        padding: 2px 8px;
+        border-radius: 10px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+
+    .priority-critical {
+        background: #dc3545;
+        color: white;
+    }
+
+    .priority-high {
+        background: #fd7e14;
+        color: white;
+    }
+
+    .priority-medium {
+        background: #ffc107;
+        color: #333;
+    }
+
+    .priority-low {
+        background: #28a745;
+        color: white;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 3rem;
+        color: #666;
+    }
+
+    .empty-state i {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+        color: #ccc;
+    }
+
+    .progress-bar {
+        width: 100%;
+        height: 20px;
+        background: #e9ecef;
+        border-radius: 10px;
+        overflow: hidden;
+        margin-top: 0.5rem;
+    }
+
+    .progress-fill {
+        height: 100%;
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        transition: width 0.3s ease;
+    }
+
+    @media (max-width: 1024px) {
+        .vaccine-container {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .header {
+            flex-direction: column;
+            text-align: center;
+            gap: 1rem;
+        }
+
+        .summary-cards {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .vaccine-dates {
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .vaccine-actions {
+            flex-direction: column;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="header">
+    <div class="child-info">
+        <h1>{{ child.child_name }}'s Vaccination Schedule</h1>
+        <p>Age-based immunization tracking with smart alerts</p>
+    </div>
+    <a href="{% url 'dashboard' %}" class="update-btn">
+        <i class="fas fa-arrow-left"></i> Back to Dashboard
+    </a>
+</div>
+
+<!-- Summary Cards -->
+<div class="summary-cards">
+    <div class="summary-card total">
+        <h3>{{ summary.total_vaccines }}</h3>
+        <p>Total Vaccines</p>
+    </div>
+    <div class="summary-card administered">
+        <h3>{{ summary.administered }}</h3>
+        <p>Administered</p>
+        <div class="progress-bar">
+            <div class="progress-fill" style="width: {{ summary.completion_percentage }}%"></div>
+        </div>
+    </div>
+    <div class="summary-card overdue">
+        <h3>{{ summary.overdue }}</h3>
+        <p>Overdue</p>
+    </div>
+    <div class="summary-card due">
+        <h3>{{ summary.due }}</h3>
+        <p>Due Now</p>
+    </div>
+</div>
+
+<div class="vaccine-container">
+    <div class="schedule-section">
+        <div class="section-header">
+            <h2 class="section-title">📅 Age-Based Vaccine Schedule</h2>
+            <a href="{% url 'update_all_vaccines' child.id %}" class="update-btn">
+                <i class="fas fa-sync"></i> Update Records
+            </a>
+        </div>
+
+        <div class="vaccine-list">
+            {% for record in vaccination_records %}
+            <div class="vaccine-item {{ record.status }}">
+                <div class="vaccine-header">
+                    <div>
+                        <div class="vaccine-name">{{ record.vaccine_schedule.vaccine_name }}</div>
+                        <div class="age-info">
+                            <i class="fas fa-clock"></i> {{ record.vaccine_schedule.age_description }}
+                            {% if record.vaccine_schedule.is_booster %}
+                            <span
+                                style="background: #17a2b8; color: white; padding: 2px 8px; border-radius: 10px; font-size: 0.75rem; margin-left: 0.5rem;">
+                                Booster
+                            </span>
+                            {% endif %}
+                        </div>
+                        <span class="vaccine-type">{{ record.vaccine_schedule.get_vaccine_type_display }}</span>
+                    </div>
+                    <span class="status-badge status-{{ record.status }}">
+                        {% if record.status == 'administered' %}✓ Administered
+                        {% elif record.status == 'overdue' %}⚠️ Overdue
+                        {% elif record.status == 'due' %}📅 Due Now
+                        {% else %}⏳ Not Due{% endif %}
+                    </span>
+                </div>
+
+                <div class="vaccine-description">
+                    {{ record.vaccine_schedule.description }}
+                </div>
+
+                <div class="vaccine-dates">
+                    <div class="date-info">
+                        <span class="date-label">Scheduled:</span>
+                        <span class="date-value">{{ record.scheduled_date|date:'M d, Y' }}</span>
+                    </div>
+                    {% if record.administered_date %}
+                    <div class="date-info">
+                        <span class="date-label">Administered:</span>
+                        <span class="date-value">{{ record.administered_date|date:'M d, Y' }}</span>
+                    </div>
+                    {% if record.administered_by %}
+                    <div class="date-info">
+                        <span class="date-label">Administered By:</span>
+                        <span class="date-value">{{ record.administered_by }}</span>
+                    </div>
+                    {% endif %}
+                    {% endif %}
+                    {% if record.status == 'overdue' %}
+                    <div class="date-info" style="border-left: 3px solid #dc3545;">
+                        <span class="date-label">Days Overdue:</span>
+                        <span class="date-value" style="color: #dc3545; font-weight: bold;">
+                            {{ record.days_overdue }} days
+                        </span>
+                    </div>
+                    {% endif %}
+                </div>
+
+                {% if record.notes %}
+                <p style="color: #666; font-size: 0.9rem; margin: 0.5rem 0;">
+                    <strong>Notes:</strong> {{ record.notes }}
+                </p>
+                {% endif %}
+
+                <div class="vaccine-actions">
+                    {% if record.status != 'administered' %}
+                    <a href="{% url 'mark_vaccine_administered' record.id %}" class="action-btn mark-administered-btn">
+                        <i class="fas fa-check"></i> Mark Administered
+                    </a>
+                    {% endif %}
+                    <a href="{% url 'vaccine_timeline' child.id %}" class="action-btn"
+                        style="background: #17a2b8; color: white;">
+                        <i class="fas fa-chart-line"></i> Timeline View
+                    </a>
+                </div>
+            </div>
+            {% empty %}
+            <div class="empty-state">
+                <i class="fas fa-syringe"></i>
+                <h3>No Vaccination Records</h3>
+                <p>Vaccination records will be automatically generated based on {{ child.child_name }}'s age</p>
+                <a href="{% url 'update_all_vaccines' child.id %}" class="update-btn">
+                    <i class="fas fa-sync"></i> Generate Records
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="alerts-section">
+        <div class="section-header">
+            <h2 class="section-title">🚨 Vaccine Alerts</h2>
+            <a href="{% url 'vaccine_alerts' child.id %}" class="update-btn" style="background: #17a2b8;">
+                <i class="fas fa-bell"></i> View All
+            </a>
+        </div>
+
+        <div class="alerts-list">
+            {% if alerts %}
+            {% for alert in alerts %}
+            <div class="alert-item {{ alert.priority }}">
+                <div class="alert-type">
+                    {% if alert.alert_type == 'overdue' %}🚨 Overdue
+                    {% elif alert.alert_type == 'upcoming' %}📅 Upcoming
+                    {% elif alert.alert_type == 'missed' %}❌ Missed
+                    {% else %}📋 Reminder{% endif %}
+                    <span class="priority-badge priority-{{ alert.priority }}">
+                        {{ alert.priority }}
+                    </span>
+                </div>
+                <div class="alert-message">{{ alert.message }}</div>
+                <div class="alert-date">
+                    <i class="fas fa-calendar"></i> {{ alert.alert_date|date:'M d, Y H:i' }}
+                    {% if not alert.is_read %}
+                    <span
+                        style="background: #dc3545; color: white; padding: 2px 8px; border-radius: 10px; font-size: 0.75rem;">
+                        New
+                    </span>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-bell-slash"></i>
+                <h3>No Active Alerts</h3>
+                <p>Great job! All vaccines are on track</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Quick Stats -->
+<div
+    style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); padding: 2rem; border-radius: 20px; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1); margin-top: 2rem;">
+    <h3 style="color: #333; margin-bottom: 1rem;">📊 Quick Stats</h3>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+        <div style="text-align: center; padding: 1rem; background: #f8f9fa; border-radius: 10px;">
+            <div style="font-size: 1.5rem; font-weight: bold; color: #667eea;">{{ summary.completion_percentage }}%
+            </div>
+            <div style="color: #666;">Completion Rate</div>
+        </div>
+        <div style="text-align: center; padding: 1rem; background: #f8f9fa; border-radius: 10px;">
+            <div style="font-size: 1.5rem; font-weight: bold; color: #28a745;">{{ upcoming_vaccines|length }}</div>
+            <div style="color: #666;">Upcoming (30 days)</div>
+        </div>
+        <div style="text-align: center; padding: 1rem; background: #f8f9fa; border-radius: 10px;">
+            <div style="font-size: 1.5rem; font-weight: bold; color: #dc3545;">{{ overdue_vaccines|length }}</div>
+            <div style="color: #666;">Need Attention</div>
+        </div>
+        <div style="text-align: center; padding: 1rem; background: #f8f9fa; border-radius: 10px;">
+            <div style="font-size: 1.5rem; font-weight: bold; color: #6c757d;">{{ summary.not_due }}</div>
+            <div style="color: #666;">Future Vaccines</div>
+        </div>
+    </div>
+</div>
+{% endblock %}

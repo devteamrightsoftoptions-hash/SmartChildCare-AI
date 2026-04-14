@@ -1,0 +1,399 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Doctor Visits - {{ child.child_name }} | Child Growth Planner{% endblock %}
+
+{% block extra_css %}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+    :root {
+        --primary-green: #10b981;
+        --primary-dark: #059669;
+        --bg-green: #f0fdf4;
+        --text-dark: #1e293b;
+        --text-muted: #64748b;
+        --card-bg: #ffffff;
+        --accent-blue: #3b82f6;
+        --accent-red: #ef4444;
+    }
+
+    body {
+        font-family: 'Inter', sans-serif;
+        background-color: var(--bg-green) !important;
+        min-height: 100vh;
+        margin: 0;
+        padding: 40px 20px;
+        color: var(--text-dark);
+    }
+
+    .main-content {
+        max-width: 1200px;
+        margin: 0 auto;
+        animation: fadeIn 0.8s ease-out;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .header-card {
+        background: var(--card-bg);
+        padding: 32px;
+        border-radius: 24px;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+        margin-bottom: 32px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border: 1px solid #e2e8f0;
+    }
+
+    .child-info h1 {
+        color: var(--text-dark);
+        font-size: 2rem;
+        font-weight: 800;
+        margin: 0 0 8px 0;
+        letter-spacing: -0.025em;
+    }
+
+    .child-info p {
+        color: var(--text-muted);
+        margin: 0;
+        font-size: 1rem;
+    }
+
+    .btn-back {
+        background: #f1f5f9;
+        color: var(--text-dark);
+        padding: 12px 20px;
+        border-radius: 12px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: 1px solid #e2e8f0;
+    }
+
+    .btn-back:hover {
+        background: #e2e8f0;
+        transform: translateX(-4px);
+    }
+
+    .visits-container {
+        background: var(--card-bg);
+        padding: 32px;
+        border-radius: 24px;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+        border: 1px solid #e2e8f0;
+    }
+
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 32px;
+        padding-bottom: 16px;
+        border-bottom: 2px solid #f1f5f9;
+    }
+
+    .section-title {
+        color: var(--text-dark);
+        font-size: 1.5rem;
+        font-weight: 800;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .section-title i { color: var(--primary-green); }
+
+    .btn-add {
+        background: var(--primary-green);
+        color: white;
+        padding: 12px 24px;
+        border-radius: 12px;
+        text-decoration: none;
+        font-weight: 700;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.2);
+    }
+
+    .btn-add:hover {
+        background: var(--primary-dark);
+        transform: translateY(-2px);
+        box-shadow: 0 10px 15px -3px rgba(16, 185, 129, 0.2);
+    }
+
+    .visits-list {
+        display: grid;
+        gap: 24px;
+    }
+
+    .visit-item {
+        background: #f8fafc;
+        padding: 24px;
+        border-radius: 20px;
+        border: 1px solid #f1f5f9;
+        transition: all 0.2s ease;
+        border-left: 6px solid var(--primary-green);
+    }
+
+    .visit-item:hover {
+        transform: translateX(4px);
+        background: #ffffff;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    }
+
+    .visit-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 20px;
+    }
+
+    .visit-date {
+        font-weight: 800;
+        color: var(--text-dark);
+        font-size: 1.15rem;
+        margin-bottom: 4px;
+    }
+
+    .visit-type {
+        background: #ecfdf5;
+        color: var(--primary-dark);
+        padding: 6px 14px;
+        border-radius: 100px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.025em;
+        border: 1px solid #d1fae5;
+    }
+
+    .doctor-context {
+        display: flex;
+        gap: 32px;
+        margin-bottom: 24px;
+        background: rgba(255,255,255,0.6);
+        padding: 16px;
+        border-radius: 16px;
+    }
+
+    .context-label {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        font-weight: 700;
+        margin-bottom: 4px;
+        display: block;
+    }
+
+    .context-value {
+        font-weight: 700;
+        color: var(--text-dark);
+        font-size: 0.95rem;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .context-value i { color: var(--primary-green); }
+
+    .visit-details-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 20px;
+    }
+
+    .detail-card {
+        background: white;
+        padding: 16px;
+        border-radius: 16px;
+        border: 1px solid #f1f5f9;
+    }
+
+    .detail-title {
+        font-size: 0.8rem;
+        font-weight: 800;
+        color: var(--text-dark);
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        text-transform: uppercase;
+    }
+
+    .detail-content {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        line-height: 1.6;
+        font-weight: 500;
+    }
+
+    .visit-actions {
+        display: flex;
+        gap: 12px;
+        margin-top: 24px;
+        padding-top: 16px;
+        border-top: 1px dashed #e2e8f0;
+    }
+
+    .action-link {
+        padding: 10px 18px;
+        border-radius: 10px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.2s ease;
+    }
+
+    .btn-edit { background: #eff6ff; color: var(--accent-blue); }
+    .btn-edit:hover { background: #dbeafe; }
+    .btn-delete { background: #fef2f2; color: var(--accent-red); }
+    .btn-delete:hover { background: #fee2e2; }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 0;
+    }
+
+    .empty-icon {
+        width: 80px;
+        height: 80px;
+        background: #f1f5f9;
+        color: #cbd5e1;
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.5rem;
+        margin: 0 auto 24px;
+    }
+
+    @media (max-width: 768px) {
+        .header-card { flex-direction: column; text-align: center; gap: 20px; }
+        .doctor-context { flex-direction: column; gap: 16px; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="main-content">
+    <!-- Page Header -->
+    <div class="header-card">
+        <div class="child-info">
+            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 8px;">
+                <i class="fas fa-stethoscope" style="color: var(--primary-green); font-size: 1.5rem;"></i>
+                <h1>Doctor Visits</h1>
+            </div>
+            <p>Managed healthcare history for {{ child.child_name }}</p>
+        </div>
+    </div>
+
+    <!-- Visits List -->
+    <div class="visits-container">
+        <div class="section-header">
+            <h2 class="section-title">
+                <i class="fas fa-clipboard-list"></i>
+                Visit History
+            </h2>
+            <a href="{% url 'doctor_visit_add' child.id %}" class="btn-add">
+                <i class="fas fa-plus"></i> Add Visit
+            </a>
+        </div>
+        
+        <div class="visits-list">
+            {% for visit in visits %}
+            <div class="visit-item">
+                <div class="visit-header">
+                    <div>
+                        <div class="visit-date">{{ visit.visit_date|date:'F d, Y' }}</div>
+                        <span class="visit-type">{{ visit.get_visit_type_display }}</span>
+                    </div>
+                </div>
+                
+                <div class="doctor-context">
+                    <div>
+                        <span class="context-label">Consulting Physician</span>
+                        <div class="context-value">
+                            <i class="fas fa-user-md"></i> Dr. {{ visit.doctor_name }}
+                        </div>
+                    </div>
+                    <div>
+                        <span class="context-label">Facility</span>
+                        <div class="context-value">
+                            <i class="fas fa-hospital"></i> {{ visit.hospital_clinic }}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="visit-details-grid">
+                    {% if visit.symptoms %}
+                    <div class="detail-card">
+                        <div class="detail-title"><i class="fas fa-notes-medical"></i> Symptoms</div>
+                        <div class="detail-content">{{ visit.symptoms }}</div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if visit.diagnosis %}
+                    <div class="detail-card">
+                        <div class="detail-title"><i class="fas fa-comment-medical"></i> Diagnosis</div>
+                        <div class="detail-content">{{ visit.diagnosis }}</div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if visit.treatment %}
+                    <div class="detail-card">
+                        <div class="detail-title"><i class="fas fa-pills"></i> Treatment</div>
+                        <div class="detail-content">{{ visit.treatment }}</div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if visit.notes %}
+                    <div class="detail-card">
+                        <div class="detail-title"><i class="fas fa-pen-nib"></i> Clinical Notes</div>
+                        <div class="detail-content">{{ visit.notes }}</div>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="visit-actions">
+                    <a href="{% url 'doctor_visit_edit' visit.id %}" class="action-link btn-edit">
+                        <i class="fas fa-edit"></i> Edit Record
+                    </a>
+                    <a href="{% url 'doctor_visit_delete' visit.id %}" 
+                       class="action-link btn-delete"
+                       onclick="return confirm('Delete this medical record permanently?')">
+                        <i class="fas fa-trash"></i> Delete
+                    </a>
+                </div>
+            </div>
+            {% empty %}
+            <div class="empty-state">
+                <div class="empty-icon">
+                    <i class="fas fa-calendar-plus"></i>
+                </div>
+                <h3 style="font-weight: 800; color: var(--text-dark);">No Recorded Visits</h3>
+                <p style="color: var(--text-muted); margin-bottom: 24px;">Keep your child's medical history up to date by adding your first visit record.</p>
+                <a href="{% url 'doctor_visit_add' child.id %}" class="btn-add">
+                    <i class="fas fa-plus"></i> Log First Visit
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block footer %}{% endblock %}

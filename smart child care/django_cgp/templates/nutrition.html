@@ -1,0 +1,1114 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}AI Nutrition Planner - {{ child.child_name }} | SMART CHILD CARE{% endblock %}
+
+{% block footer %}
+<!-- Footer hidden on nutrition page to match growth/dashboard -->
+{% endblock %}
+
+{% block extra_css %}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+    :root {
+        --primary-green: #10b981;
+        --primary-dark: #059669;
+        --bg-green: #f0fdf4;
+        --text-dark: #1e293b;
+        --text-muted: #64748b;
+        --card-bg: #ffffff;
+        --accent-blue: #3b82f6;
+    }
+
+    body {
+        font-family: 'Inter', sans-serif;
+        background-color: var(--bg-green) !important;
+        min-height: 100vh;
+        margin: 0;
+        padding: 40px 20px;
+        color: var(--text-dark);
+    }
+
+    .main-wrapper {
+        max-width: 1400px;
+        margin: 0 auto;
+        animation: fadeIn 0.8s ease-out;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Header Section */
+    .analytics-header {
+        background: var(--card-bg);
+        padding: 32px;
+        border-radius: 24px;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+        margin-bottom: 32px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border: 1px solid #e2e8f0;
+    }
+
+    .analytics-header h1 {
+        font-weight: 800;
+        color: var(--text-dark);
+        margin: 0 0 4px 0;
+        letter-spacing: -0.025em;
+    }
+
+    .ai-powered {
+        background: #ecfdf5;
+        color: var(--primary-dark);
+        padding: 8px 16px;
+        border-radius: 100px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: 1px solid #d1fae5;
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.8; }
+    }
+
+    .ai-status {
+        background: var(--primary-green);
+        color: white;
+        padding: 16px 24px;
+        border-radius: 16px;
+        font-size: 0.95rem;
+        margin-bottom: 32px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        box-shadow: 0 10px 15px -3px rgba(16, 185, 129, 0.2);
+        font-weight: 500;
+    }
+
+    /* Grid Layout */
+    .planner-grid {
+        display: grid;
+        grid-template-columns: 350px 1fr;
+        gap: 32px;
+        align-items: start;
+    }
+
+    @media (max-width: 992px) {
+        .planner-grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+        background: var(--card-bg);
+        border-radius: 24px;
+        padding: 32px;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+        border: 1px solid #e2e8f0;
+    }
+
+    /* Profile Side */
+    .child-avatar {
+        width: 80px;
+        height: 80px;
+        border-radius: 20px;
+        background: #f0fdf4;
+        color: var(--primary-green);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.5rem;
+        margin: 0 auto 20px;
+        border: 2px solid #d1fae5;
+    }
+
+    .metric-item {
+        background: #f8fafc;
+        border-radius: 16px;
+        padding: 16px;
+        margin-bottom: 12px;
+        border: 1px solid #f1f5f9;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .metric-label {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.025em;
+    }
+
+    .metric-value {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--text-dark);
+    }
+
+    .metric-note {
+        font-size: 0.82rem;
+        color: var(--text-muted);
+        font-weight: 600;
+        line-height: 1.4;
+    }
+
+    .badge-condition {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 100px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+
+    .bg-normal { background: #dcfce7; color: #065f46; border: 1px solid #bbf7d0; }
+    .bg-warning { background: #fffbeb; color: #92400e; border: 1px solid #fef3c7; }
+    .bg-danger { background: #fef2f2; color: #991b1b; border: 1px solid #fee2e2; }
+
+    .regen-btn {
+        background: var(--primary-green);
+        color: white;
+        border: none;
+        padding: 16px;
+        border-radius: 14px;
+        font-weight: 700;
+        width: 100%;
+        margin-top: 20px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        box-shadow: 0 10px 15px -3px rgba(16, 185, 129, 0.2);
+        font-family: inherit;
+    }
+
+    .regen-btn:hover {
+        background: var(--primary-dark);
+        transform: translateY(-2px);
+        box-shadow: 0 20px 25px -5px rgba(16, 185, 129, 0.2);
+    }
+
+    /* Main Plan Side */
+    .meal-plan-title {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: var(--text-dark);
+        margin-bottom: 24px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .meal-plan-title i { color: var(--primary-green); }
+
+    .diet-output-container {
+        display: grid;
+        gap: 20px;
+    }
+
+    .meal-line {
+        background: #f8fafc;
+        padding: 24px;
+        border-radius: 20px;
+        border: 1px solid #f1f5f9;
+        transition: all 0.2s ease;
+        border-left: 5px solid var(--primary-green);
+    }
+
+    .meal-line:hover {
+        transform: translateX(4px);
+        background: #ffffff;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    }
+
+    .meal-label {
+        color: var(--primary-dark);
+        font-weight: 800;
+        text-transform: uppercase;
+        font-size: 0.8rem;
+        letter-spacing: 0.05em;
+        display: block;
+        margin-bottom: 8px;
+    }
+
+    .meal-text {
+        color: var(--text-dark);
+        font-size: 1.1rem;
+        line-height: 1.6;
+        font-weight: 600;
+    }
+
+    .meal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        margin-bottom: 8px;
+    }
+
+    .meal-label-group {
+        min-width: 0;
+    }
+
+    .meal-calorie-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 12px;
+        border-radius: 999px;
+        background: #ecfdf5;
+        color: #047857;
+        border: 1px solid #a7f3d0;
+        font-size: 0.8rem;
+        font-weight: 800;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+
+    .meal-calorie-note {
+        margin-top: 12px;
+        color: var(--text-muted);
+        font-size: 0.82rem;
+        font-weight: 600;
+    }
+
+    .meal-item-breakdown {
+        display: grid;
+        gap: 10px;
+        margin-top: 16px;
+    }
+
+    .meal-item-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 14px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 12px 14px;
+    }
+
+    .meal-item-name {
+        color: var(--text-dark);
+        font-size: 0.95rem;
+        font-weight: 600;
+        line-height: 1.45;
+    }
+
+    .meal-item-calorie {
+        color: var(--primary-dark);
+        font-size: 0.88rem;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .nutrition-summary-card .meal-text {
+        font-size: 1.25rem;
+        font-weight: 800;
+    }
+
+    .info-footer {
+        margin-top: 32px;
+        padding: 20px;
+        background: #f0fdf4;
+        border: 1px solid #d1fae5;
+        border-radius: 16px;
+        color: #065f46;
+        font-size: 0.9rem;
+        display: flex;
+        gap: 12px;
+        line-height: 1.5;
+    }
+
+    .info-footer i { margin-top: 3px; }
+
+    .weekly-plan-wrapper {
+        margin-top: 32px;
+    }
+
+    .weekly-plan-wrapper .plan-summary {
+        margin: 0 0 12px;
+        font-size: 0.9rem;
+        color: var(--text-muted);
+    }
+
+    .weekly-plan-sidebar {
+        margin-top: 32px;
+    }
+
+    .weekly-plan-sidebar .card {
+        padding: 20px;
+        box-shadow: none;
+        border: 1px solid #e2e8f0;
+        background: #f8fbff;
+    }
+
+    .weekly-plan-days {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 12px;
+    }
+
+    .weekly-plan-day-btn {
+        flex: 1 1 100%;
+        text-align: left;
+        background: #eafff3;
+        color: var(--primary-dark);
+        border: 1px solid #bbf7d0;
+        border-radius: 12px;
+        padding: 6px 12px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .weekly-plan-day-btn.active {
+        background: #10b981;
+        color: #fff;
+        box-shadow: 0 4px 12px -4px rgba(16, 185, 129, 0.8);
+    }
+
+    .weekly-plan-detail {
+        min-height: 160px;
+    }
+
+    .loading-state {
+        text-align: center;
+        padding: 60px 0;
+    }
+
+    .spinner {
+        width: 40px;
+        height: 40px;
+        border: 4px solid #f1f5f9;
+        border-top: 4px solid var(--primary-green);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin: 0 auto 20px;
+    }
+
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    @media (max-width: 768px) {
+        .meal-header,
+        .meal-item-row {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .meal-calorie-badge,
+        .meal-item-calorie {
+            white-space: normal;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="main-wrapper">
+    <!-- Header Card -->
+    <div class="analytics-header">
+        <div>
+            <h1>AI Nutrition & Diet Planner</h1>
+            <p class="text-muted">Personalized dietary recommendations for {{ child.child_name }}</p>
+        </div>
+        <div class="ai-powered">
+            <i class="fas fa-microchip"></i> AI Analysis Ready
+        </div>
+    </div>
+
+    <!-- Status Bar -->
+    <div class="ai-status">
+        <i class="fas fa-shield-check"></i>
+        <span>Optimized meal plan generated based on clinical parameters and WHO standards.</span>
+    </div>
+
+    <div class="planner-grid">
+        <!-- Sidebar Profile -->
+        <div class="card">
+            <div style="text-align: center;">
+                <div class="child-avatar">
+                    {% if child.gender == 'male' %}
+                        <i class="fas fa-child"></i>
+                    {% else %}
+                        <i class="fas fa-child-dress"></i>
+                    {% endif %}
+                </div>
+                <h3 style="font-weight: 800; margin-bottom: 4px;">{{ child.child_name }}</h3>
+                <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 24px;">
+                    {% with age=child.get_age_years_months %}{{ age.0 }}y {{ age.1 }}m old{% endwith %}
+                </p>
+            </div>
+
+            <div class="metric-item">
+                <span class="metric-label">Current Weight</span>
+                <span class="metric-value"><i class="fas fa-weight-scale" style="color: var(--primary-green); margin-right: 8px;"></i>{{ weight }} kg</span>
+            </div>
+
+            <div class="metric-item">
+                <span class="metric-label">Current Height</span>
+                <span class="metric-value"><i class="fas fa-ruler-vertical" style="color: var(--primary-green); margin-right: 8px;"></i>{{ current_height|default:height }} cm</span>
+            </div>
+
+            <div class="metric-item">
+                <span class="metric-label">Nutrition Profile</span>
+                <span class="metric-value"><i class="fas fa-chart-line" style="color: var(--primary-green); margin-right: 8px;"></i>{{ nutrition_profile_label|default:"Balanced Growth" }}</span>
+                {% if nutrition_measurement_note %}
+                <span class="metric-note">{{ nutrition_measurement_note }}</span>
+                {% endif %}
+            </div>
+
+            <div class="metric-item">
+                <span class="metric-label">Daily Calorie Target</span>
+                <span class="metric-value"><i class="fas fa-fire" style="color: var(--primary-green); margin-right: 8px;"></i>{{ daily_energy_target }} kcal</span>
+                <span class="metric-note">{{ nutrition_age_stage|default:"General" }} guidance adjusted using {{ weight }} kg and {{ current_height|default:height }} cm.</span>
+            </div>
+
+            <div class="metric-item">
+                <span class="metric-label">Allergies</span>
+                <div>
+                    <span class="badge-condition {% if allergy == 'None' %}bg-normal{% else %}bg-warning{% endif %}">
+                        {{ allergy }}
+                    </span>
+                </div>
+            </div>
+
+            <div class="metric-item">
+                <span class="metric-label">Clinical Status</span>
+                <div>
+                    <span class="badge-condition {% if condition == 'Normal' %}bg-normal{% else %}bg-danger{% endif %}">
+                        {{ condition }}
+                    </span>
+                </div>
+            </div>
+
+            <button class="regen-btn" onclick="refreshDiet()">
+                <i class="fas fa-wand-sparkles"></i> Regenerate Plan
+            </button>
+
+            <div class="weekly-plan-sidebar">
+                <div class="card" id="weekly-plan-card">
+                    <h2 class="meal-plan-title">
+                        <i class="fas fa-calendar-week"></i> Weekly Plan
+                    </h2>
+                    <p id="weekly-plan-summary" class="plan-summary">{% if weekly_plan_summary %}{{ weekly_plan_summary }}{% else %}Syncing with the meal calendar...{% endif %}</p>
+                    <div class="weekly-plan-days" id="weekly-plan-days">
+                        <div class="loading-state">
+                            <div class="spinner"></div>
+                            <p style="color: var(--text-muted); font-weight: 600;">Loading days...</p>
+                        </div>
+                    </div>
+                    <div id="weekly-plan-content" class="weekly-plan-detail">
+                        <p style="color: var(--text-muted); font-weight: 600;">Select a day to see the meals.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Diet Display -->
+        <div class="card">
+            <h2 class="meal-plan-title">
+                <i class="fas fa-plate-wheat"></i> Daily Nutrition Plan
+            </h2>
+
+            <div id="diet-result">
+                {% if recommended_diet %}
+                    <div class="diet-output-container" id="diet-content-area">
+                        <!-- Content will be formatted by JS -->
+                        {{ recommended_diet }}
+                    </div>
+
+                    <div class="info-footer">
+                        <i class="fas fa-circle-info"></i>
+                        <div>
+                            This nutrition plan is generated from the AI nutrition engine with a safe fallback plan when the ML model is unavailable. Please consult a pediatrician before major dietary changes.
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="loading-state">
+                        <div class="spinner"></div>
+                        <p style="color: var(--text-muted); font-weight: 600;">AI is calculating optimal nutrition intake...</p>
+                    </div>
+                {% endif %}
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    const MEAL_LABELS = new Set(['breakfast', 'snack', 'lunch', 'evening', 'dinner']);
+    const AGE_BASED_DAILY_TARGET = Number('{{ daily_energy_target|default:0 }}') || null;
+    const AGE_BASED_PROTEIN_TARGET = Number('{{ daily_protein_target|default:0 }}') || null;
+    const NUTRITION_AGE_STAGE = `{{ nutrition_age_stage|default:"General"|escapejs }}`;
+    const NUTRITION_PROFILE_LABEL = `{{ nutrition_profile_label|default:"Balanced Growth"|escapejs }}`;
+    const NUTRITION_MEASUREMENT_NOTE = `{{ nutrition_measurement_note|default:""|escapejs }}`;
+    const CHILD_NAME = `{{ child.child_name|escapejs }}`;
+    const CHILD_AGE_MONTHS = Number('{{ age_months|default:0 }}') || 0;
+    const CHILD_HEIGHT_CM = Number('{{ current_height|default:height|default:0 }}') || 0;
+    const FOOD_CALORIE_RULES = [
+        { pattern: /1 tsp jaggery|a little jaggery|small jaggery|jaggery|honey/i, calories: 18 },
+        { pattern: /1 tsp mixed seed powder|1 tsp seed powder|seed powder|flaxseed|chia|pumpkin seeds|sunflower seeds/i, calories: 22 },
+        { pattern: /3\/4 cup daliya|3\/4 cup ragi porridge|daliya|broken wheat porridge/i, calories: 165 },
+        { pattern: /1\/2 cup cooked rice|1\/2 cup rice/i, calories: 105 },
+        { pattern: /1\/2 cup dal palak|1\/2 cup dal|dal-rich sambar|mixed dal sambar/i, calories: 115 },
+        { pattern: /40 g soft paneer cubes|40 g soft paneer curry|40 g paneer|paneer curry/i, calories: 105 },
+        { pattern: /1\/2 cup cooked vegetables|1\/2 cup vegetable side|vegetable side/i, calories: 45 },
+        { pattern: /1\/4 cup curd|small bowl of curd/i, calories: 35 },
+        { pattern: /2 small idlis/i, calories: 120 },
+        { pattern: /1 small orange|1 small guava|orange slices|guava slices/i, calories: 45 },
+        { pattern: /10-12 roasted makhana|roasted makhana/i, calories: 50 },
+        { pattern: /poha/i, calories: 160 },
+        { pattern: /sprouted moong|sprouts/i, calories: 80 },
+        { pattern: /roasted chana|\bchana\b/i, calories: 65 },
+        { pattern: /orange|guava|citrus/i, calories: 45 },
+        { pattern: /sweet potato/i, calories: 85 },
+        { pattern: /breast milk|formula/i, calories: 120 },
+        { pattern: /oats porridge|oatmeal|oats/i, calories: 180 },
+        { pattern: /ragi porridge|ragi malt/i, calories: 190 },
+        { pattern: /banana/i, calories: 90 },
+        { pattern: /apple/i, calories: 80 },
+        { pattern: /papaya|pear/i, calories: 60 },
+        { pattern: /avocado/i, calories: 110 },
+        { pattern: /milk|soy milk/i, calories: 100 },
+        { pattern: /curd|yogurt|lassi/i, calories: 85 },
+        { pattern: /paneer/i, calories: 160 },
+        { pattern: /tofu/i, calories: 110 },
+        { pattern: /egg/i, calories: 78 },
+        { pattern: /chicken/i, calories: 180 },
+        { pattern: /fish/i, calories: 160 },
+        { pattern: /rice cereal|cereal/i, calories: 120 },
+        { pattern: /\brice\b|pulao/i, calories: 160 },
+        { pattern: /khichdi/i, calories: 220 },
+        { pattern: /\bdal\b|rajma|chickpeas|moong/i, calories: 120 },
+        { pattern: /chapati|roti|jowar roti|bajra/i, calories: 110 },
+        { pattern: /idli/i, calories: 70 },
+        { pattern: /dosa/i, calories: 150 },
+        { pattern: /upma|semolina/i, calories: 210 },
+        { pattern: /cheela|pancake/i, calories: 160 },
+        { pattern: /sambar|stew|soup|broth/i, calories: 90 },
+        { pattern: /sabzi|vegetable|spinach|pumpkin|carrot|peas|cucumber/i, calories: 55 },
+        { pattern: /fruit bowl|smoothie/i, calories: 120 },
+        { pattern: /makhana|chutney|papad/i, calories: 50 },
+        { pattern: /ghee/i, calories: 45 }
+    ];
+
+    function escapeHtml(value) {
+        return String(value || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function isMealLabel(label) {
+        return MEAL_LABELS.has(String(label || '').trim().toLowerCase());
+    }
+
+    function parseCalorieValue(text) {
+        const match = String(text || '').match(/(\d+(?:\.\d+)?)\s*kcal/i);
+        return match ? Number(match[1]) : null;
+    }
+
+    function cleanMealText(text) {
+        return String(text || '')
+            .replace(/\([^)]*\)$/g, '')
+            .replace(/\s+/g, ' ')
+            .trim();
+    }
+
+    function splitFoodItems(text) {
+        const normalized = cleanMealText(text)
+            .replace(/\s+\+\s+/g, ', ')
+            .replace(/\s+with\s+/gi, ', ')
+            .replace(/\s+and\s+/gi, ', ');
+
+        const items = normalized
+            .split(',')
+            .map(part => part.trim())
+            .filter(Boolean);
+
+        return items.length ? items : [cleanMealText(text)];
+    }
+
+    function estimateFoodCalories(itemText) {
+        const normalized = String(itemText || '').trim();
+        if (!normalized) {
+            return 0;
+        }
+
+        const matchedRule = FOOD_CALORIE_RULES.find(rule => rule.pattern.test(normalized));
+        return matchedRule ? matchedRule.calories : 90;
+    }
+
+    function getMealDistributionWeight(label) {
+        const normalized = String(label || '').trim().toLowerCase();
+        if (normalized.includes('breakfast')) return 0.25;
+        if (normalized.includes('lunch')) return 0.30;
+        if (normalized.includes('dinner')) return 0.25;
+        if (normalized.includes('snack') || normalized.includes('evening')) return 0.10;
+        return 0.15;
+    }
+
+    function distributeCaloriesByWeight(units, totalCalories, minimumResolver) {
+        if (!units.length) {
+            return [];
+        }
+
+        const minimumTotal = units.reduce((sum, unit) => sum + minimumResolver(unit), 0);
+        let remainingCalories = Math.max(Math.round(totalCalories || 0), minimumTotal);
+        let remainingWeight = units.reduce((sum, unit) => sum + (unit.weight || 1), 0) || units.length;
+
+        return units.map((unit, index) => {
+            if (index === units.length - 1) {
+                return remainingCalories;
+            }
+
+            const unitWeight = unit.weight || 1;
+            const minimumValue = minimumResolver(unit);
+            const minimumForRemaining = units
+                .slice(index + 1)
+                .reduce((sum, nextUnit) => sum + minimumResolver(nextUnit), 0);
+            const weightedValue = Math.round(remainingCalories * (unitWeight / remainingWeight));
+            const allocatedValue = Math.min(
+                remainingCalories - minimumForRemaining,
+                Math.max(minimumValue, weightedValue)
+            );
+
+            remainingCalories -= allocatedValue;
+            remainingWeight -= unitWeight;
+            return allocatedValue;
+        });
+    }
+
+    function getEffectiveDailyTarget(totalCalories) {
+        return AGE_BASED_DAILY_TARGET || totalCalories || null;
+    }
+
+    function getMealBreakdownNote(totalCalories) {
+        const effectiveTarget = getEffectiveDailyTarget(totalCalories);
+        if (effectiveTarget) {
+            return `Estimated per-food calories balanced inside the ${effectiveTarget} kcal age-based daily target.`;
+        }
+        return 'Estimated calories per food item.';
+    }
+
+    function buildMealBreakdowns(mealEntries, totalCalories) {
+        const mealBreakdowns = mealEntries.map(entry => {
+            const items = splitFoodItems(entry.text).map(item => ({
+                name: item,
+                baseCalories: estimateFoodCalories(item)
+            }));
+
+            return {
+                label: entry.label,
+                text: entry.text,
+                items,
+                baseCalories: items.reduce((sum, item) => sum + item.baseCalories, 0)
+            };
+        });
+
+        const totalBaseCalories = mealBreakdowns.reduce((sum, meal) => sum + meal.baseCalories, 0);
+        const effectiveTotalCalories = getEffectiveDailyTarget(totalCalories) || totalBaseCalories;
+        const mealTargets = effectiveTotalCalories
+            ? distributeCaloriesByWeight(
+                mealBreakdowns.map(meal => ({
+                    ...meal,
+                    weight: getMealDistributionWeight(meal.label)
+                })),
+                effectiveTotalCalories,
+                meal => meal.items.length * 20
+            )
+            : mealBreakdowns.map(meal => meal.baseCalories);
+
+        mealBreakdowns.forEach((meal, mealIndex) => {
+            const itemTargets = distributeCaloriesByWeight(
+                meal.items.map(item => ({
+                    ...item,
+                    weight: item.baseCalories || 1
+                })),
+                mealTargets[mealIndex] || meal.baseCalories,
+                () => 20
+            );
+
+            meal.items = meal.items.map((item, itemIndex) => ({
+                name: item.name,
+                calories: itemTargets[itemIndex]
+            }));
+            meal.totalCalories = meal.items.reduce((sum, item) => sum + item.calories, 0);
+        });
+
+        return mealBreakdowns;
+    }
+
+    function renderDailyTargetCard(totalCalories) {
+        const effectiveTarget = getEffectiveDailyTarget(totalCalories);
+        if (!effectiveTarget) {
+            return '';
+        }
+
+        const proteinCopy = AGE_BASED_PROTEIN_TARGET
+            ? `Protein goal: ${AGE_BASED_PROTEIN_TARGET} g/day.`
+            : '';
+        const stageCopy = NUTRITION_AGE_STAGE ? `${NUTRITION_AGE_STAGE} guidance` : 'age-based guidance';
+        const measurementCopy = CHILD_HEIGHT_CM ? `${CHILD_HEIGHT_CM} cm height and current weight are included.` : 'Current growth measurements are included.';
+
+        return `
+            <div class="meal-line nutrition-summary-card">
+                <div class="meal-header">
+                    <div class="meal-label-group">
+                        <span class="meal-label">Daily Calorie Target</span>
+                        <span class="meal-text">${effectiveTarget} kcal/day</span>
+                    </div>
+                    <span class="meal-calorie-badge"><i class="fas fa-fire"></i>${effectiveTarget} kcal</span>
+                </div>
+                <div class="meal-calorie-note">
+                    Based on ${escapeHtml(stageCopy)} for ${escapeHtml(CHILD_NAME)} at ${CHILD_AGE_MONTHS} months. ${escapeHtml(measurementCopy)} ${escapeHtml(proteinCopy)} ${escapeHtml(NUTRITION_PROFILE_LABEL)}
+                </div>
+            </div>
+        `;
+    }
+
+    function buildFooterCopy(totalCalories) {
+        const effectiveTarget = getEffectiveDailyTarget(totalCalories);
+        const summaryBits = [];
+        if (effectiveTarget) {
+            summaryBits.push(`Daily calorie target: ${effectiveTarget} kcal.`);
+        }
+        if (AGE_BASED_PROTEIN_TARGET) {
+            summaryBits.push(`Protein goal: ${AGE_BASED_PROTEIN_TARGET} g/day.`);
+        }
+        if (NUTRITION_AGE_STAGE) {
+            summaryBits.push(`Guidance stage: ${NUTRITION_AGE_STAGE}.`);
+        }
+        if (NUTRITION_PROFILE_LABEL) {
+            summaryBits.push(`Profile: ${NUTRITION_PROFILE_LABEL}.`);
+        }
+        if (NUTRITION_MEASUREMENT_NOTE) {
+            summaryBits.push(NUTRITION_MEASUREMENT_NOTE);
+        }
+
+        return `Plan dynamically updated from the nutrition engine for ${escapeHtml(CHILD_NAME)}. ${summaryBits.join(' ')} Per-food calories are estimated from common child-sized servings and balanced to the age plus weight-height target.`;
+    }
+
+    function renderMealBreakdownCard(label, text, mealBreakdown, noteText = 'Estimated calories per food item.') {
+        const badgeText = mealBreakdown ? `${mealBreakdown.totalCalories} kcal` : '';
+        const itemRows = mealBreakdown
+            ? mealBreakdown.items.map(item => `
+                <div class="meal-item-row">
+                    <span class="meal-item-name">${escapeHtml(item.name)}</span>
+                    <span class="meal-item-calorie">${item.calories} kcal</span>
+                </div>
+            `).join('')
+            : '';
+
+        return `
+            <div class="meal-line">
+                <div class="meal-header">
+                    <div class="meal-label-group">
+                        <span class="meal-label">${escapeHtml(label)}</span>
+                        <span class="meal-text">${escapeHtml(text)}</span>
+                    </div>
+                    ${badgeText ? `<span class="meal-calorie-badge"><i class="fas fa-fire"></i>${badgeText}</span>` : ''}
+                </div>
+                ${itemRows ? `<div class="meal-item-breakdown">${itemRows}</div>` : ''}
+                ${noteText ? `<div class="meal-calorie-note">${escapeHtml(noteText)}</div>` : ''}
+            </div>
+        `;
+    }
+
+    function isUsableDietText(rawText) {
+        if (!rawText) {
+            return false;
+        }
+        const normalized = rawText.trim().toLowerCase();
+        return normalized !== 'none' &&
+            !normalized.includes('model not loaded properly') &&
+            !normalized.includes('error in prediction');
+    }
+
+    function refreshDiet() {
+        const dietResult = document.getElementById('diet-result');
+        dietResult.innerHTML = `
+            <div class="loading-state">
+                <div class="spinner"></div>
+                <p style="color: var(--text-muted); font-weight: 600;">Analyzing health patterns...</p>
+            </div>
+        `;
+
+        fetch(`/api/nutrition-ai/?age={{ age_months }}&weight={{ weight }}&height={{ current_height|default:height|default:0 }}&gender={{ child.gender }}&allergy={{ allergy }}&condition={{ condition }}`)
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    aiPlanText = data.recommended_diet;
+                    if (isUsableDietText(data.recommended_diet)) {
+                        formatAndDisplay(data.recommended_diet);
+                    } else if (weeklyPlanData.length) {
+                        showWeeklyPlanInDailyPane(0);
+                    } else {
+                        dietResult.innerHTML = `<div style="padding: 20px; background: #ecfdf5; color: #065f46; border-radius: 12px; border: 1px solid #bbf7d0;">Switching to the weekly nutrition plan.</div>`;
+                    }
+                } else {
+                    dietResult.innerHTML = `<div style="padding: 20px; background: #fee2e2; color: #b91c1c; border-radius: 12px; border: 1px solid #fecaca;">AI Error: ${data.message}</div>`;
+                }
+            })
+            .catch(err => {
+                dietResult.innerHTML = `<div style="padding: 20px; background: #fee2e2; color: #b91c1c; border-radius: 12px;">Connection Failed.</div>`;
+            });
+    }
+
+    let weeklyPlanData = [];
+    let weeklyPlanSummaryText = '';
+
+    function formatDayLabel(dateString) {
+        const date = new Date(dateString);
+        if (Number.isNaN(date.getTime())) {
+            return '';
+        }
+        return new Intl.DateTimeFormat('en-IN', { weekday: 'short', day: 'numeric' }).format(date);
+    }
+
+    function formatWeekdayLong(dateString) {
+        const date = new Date(dateString);
+        if (Number.isNaN(date.getTime())) {
+            return '';
+        }
+        return new Intl.DateTimeFormat('en-IN', { weekday: 'long' }).format(date);
+    }
+
+    function formatFullDateLabel(dateString) {
+        const date = new Date(dateString);
+        if (Number.isNaN(date.getTime())) {
+            return '';
+        }
+        return new Intl.DateTimeFormat('en-IN', { month: 'long', day: 'numeric', year: 'numeric' }).format(date);
+    }
+
+    let aiPlanText = '';
+
+    function updateWeeklyDetailMessage(message) {
+        const detailContainer = document.getElementById('weekly-plan-content');
+        if (!detailContainer) return;
+        detailContainer.innerHTML = `<p style="color: var(--text-muted); font-weight: 600;">${message}</p>`;
+    }
+
+    function renderDayButtons(plan) {
+        weeklyPlanData = plan || [];
+        const daysContainer = document.getElementById('weekly-plan-days');
+        if (!daysContainer) return;
+        if (!plan || !plan.length) {
+            daysContainer.innerHTML = '<p style="color: var(--text-muted); margin:0;">Calendar has no entries this week.</p>';
+            updateWeeklyDetailMessage('No weekly entries found. Keep the calendar in sync for full coverage.');
+            return;
+        }
+        daysContainer.innerHTML = plan.map((day, idx) => {
+            const label = formatDayLabel(day.date) || day.day_label;
+            return `<button class="weekly-plan-day-btn" data-day-index="${idx}">${label}</button>`;
+        }).join('');
+        daysContainer.querySelectorAll('.weekly-plan-day-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const idx = Number(btn.getAttribute('data-day-index'));
+                showWeeklyPlanInDailyPane(idx);
+            });
+        });
+        updateWeeklyDetailMessage('Tap a weekday to load it in the main meal plan.');
+    }
+
+    function showWeeklyPlanInDailyPane(index) {
+        if (!weeklyPlanData.length || index < 0 || index >= weeklyPlanData.length) {
+            return;
+        }
+        const day = weeklyPlanData[index];
+        const dietResult = document.getElementById('diet-result');
+        if (!dietResult) return;
+        const weekdayName = formatWeekdayLong(day.date);
+        const fullDate = formatFullDateLabel(day.date);
+        const mealBreakdowns = buildMealBreakdowns(
+            day.meals.map(meal => ({ label: meal.label, text: meal.description })),
+            AGE_BASED_DAILY_TARGET
+        );
+        const mealBreakdownMap = Object.fromEntries(mealBreakdowns.map(meal => [meal.label.toLowerCase(), meal]));
+        const lines = [];
+        lines.push('<div class="diet-output-container">');
+        lines.push(renderDailyTargetCard(AGE_BASED_DAILY_TARGET));
+        lines.push(`
+            <div class="meal-line">
+                <span class="meal-label">${day.day_label}</span>
+                <span class="meal-text">${day.overview}</span>
+            </div>
+        `);
+        lines.push(`
+            <div class="meal-line">
+                <span class="meal-label">Scheduled for</span>
+                <span class="meal-text">${weekdayName}${fullDate ? ', ' + fullDate : ''}</span>
+            </div>
+        `);
+        day.meals.forEach(meal => {
+            lines.push(
+                renderMealBreakdownCard(
+                    meal.label,
+                    meal.description,
+                    mealBreakdownMap[meal.label.toLowerCase()],
+                    getMealBreakdownNote(AGE_BASED_DAILY_TARGET)
+                )
+            );
+        });
+        lines.push('</div>');
+        const footerText = weeklyPlanSummaryText || 'Weekly plan synced with the meal calendar.';
+        lines.push(`
+            <div class="info-footer">
+                <i class="fas fa-circle-info"></i>
+                <div>
+                    ${footerText} ${buildFooterCopy(AGE_BASED_DAILY_TARGET)}
+                </div>
+            </div>
+        `);
+        dietResult.innerHTML = lines.join('');
+        const dayButtons = document.querySelectorAll('.weekly-plan-day-btn');
+        dayButtons.forEach(btn => btn.classList.remove('active'));
+        const activeBtn = document.querySelector(`.weekly-plan-day-btn[data-day-index="${index}"]`);
+        if (activeBtn) activeBtn.classList.add('active');
+        updateWeeklyDetailMessage(`Showing ${day.day_label} on the main meal plan.`);
+    }
+
+    function fetchWeeklyPlan() {
+        const summaryEl = document.getElementById('weekly-plan-summary');
+        const daysContainer = document.getElementById('weekly-plan-days');
+        const detailContainer = document.getElementById('weekly-plan-content');
+        if (daysContainer) {
+            daysContainer.innerHTML = `
+                <div class="loading-state">
+                    <div class="spinner"></div>
+                    <p style="color: var(--text-muted); font-weight: 600;">Loading days...</p>
+                </div>
+            `;
+        }
+        if (detailContainer) {
+            detailContainer.innerHTML = `
+                <div class="loading-state">
+                    <div class="spinner"></div>
+                    <p style="color: var(--text-muted); font-weight: 600;">Syncing the meal calendar...</p>
+                </div>
+            `;
+        }
+        fetch(`/api/nutrition-calendar/{{ child.id }}/`)
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    weeklyPlanSummaryText = data.summary || 'Weekly plan synced with the calendar.';
+                    if (summaryEl) {
+                        summaryEl.textContent = data.summary || 'Weekly plan synced with the calendar.';
+                    }
+                    renderDayButtons(data.plan);
+                    if (!isUsableDietText(aiPlanText) && data.plan && data.plan.length) {
+                        showWeeklyPlanInDailyPane(0);
+                    }
+                } else {
+                    if (detailContainer) {
+                        detailContainer.innerHTML = `<div style="padding: 20px; background: #fee2e2; color: #b91c1c; border-radius: 12px; border: 1px solid #fecaca;">Calendar Error: ${data.message}</div>`;
+                    }
+                }
+            })
+            .catch(err => {
+                if (detailContainer) {
+                    detailContainer.innerHTML = `<div style="padding: 20px; background: #fee2e2; color: #b91c1c; border-radius: 12px;">Unable to reach calendar.</div>`;
+                }
+            });
+    }
+
+    function formatAndDisplay(rawText) {
+        const parts = rawText.split('|').map(p => p.trim()).filter(Boolean);
+        const entries = parts.map(part => {
+            const splitIdx = part.indexOf(':');
+            if (splitIdx === -1) {
+                return { raw: part, label: '', text: part };
+            }
+            return {
+                raw: part,
+                label: part.substring(0, splitIdx).trim(),
+                text: part.substring(splitIdx + 1).trim()
+            };
+        });
+
+        const totalCaloriesEntry = entries.find(entry => entry.label.toLowerCase() === 'calories');
+        const totalCalories = totalCaloriesEntry ? parseCalorieValue(totalCaloriesEntry.text) : null;
+        const mealEntries = entries.filter(entry => isMealLabel(entry.label));
+        const mealBreakdowns = buildMealBreakdowns(mealEntries, totalCalories);
+        const mealBreakdownMap = Object.fromEntries(mealBreakdowns.map(meal => [meal.label.toLowerCase(), meal]));
+        let html = '<div class="diet-output-container">';
+        html += renderDailyTargetCard(totalCalories);
+
+        entries.forEach(entry => {
+            if (isMealLabel(entry.label)) {
+                html += renderMealBreakdownCard(
+                    entry.label,
+                    entry.text,
+                    mealBreakdownMap[entry.label.toLowerCase()],
+                    getMealBreakdownNote(totalCalories)
+                );
+                return;
+            }
+
+            if (entry.label.toLowerCase() === 'calories' || entry.label.toLowerCase() === 'protein') {
+                return;
+            }
+
+            if (entry.label) {
+                html += `
+                    <div class="meal-line">
+                        <span class="meal-label">${escapeHtml(entry.label)}</span>
+                        <span class="meal-text">${escapeHtml(entry.text)}</span>
+                    </div>
+                `;
+                return;
+            }
+
+            html += `
+                <div class="meal-line">
+                    <span class="meal-text">${escapeHtml(entry.text)}</span>
+                </div>
+            `;
+        });
+
+        html += '</div>';
+        html += `
+            <div class="info-footer">
+                <i class="fas fa-circle-info"></i>
+                <div>
+                    ${buildFooterCopy(totalCalories)}
+                </div>
+            </div>
+        `;
+        document.getElementById('diet-result').innerHTML = html;
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        // Look for the initial text or wait for JS processing
+        const initialText = `{{ recommended_diet|escapejs }}`;
+        if (isUsableDietText(initialText)) {
+            formatAndDisplay(initialText);
+        }
+        fetchWeeklyPlan();
+        if (initialText) {
+            aiPlanText = initialText;
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block title %}Add Resource | Smart Child Care{% endblock %}
+
+{% block footer %}{% endblock %}
+
+{% block content %}
+<div class="main-content" style="max-width: 900px; margin: 0 auto; padding: 20px;">
+    <div class="admin-section" style="margin-bottom: 1.5rem;">
+        <h2><i class="fas fa-plus"></i> Add Educational Resource</h2>
+        <p style="color: #64748b; margin-top: 0.25rem;">Create a new resource for parents.</p>
+    </div>
+
+    <div class="admin-section">
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ next }}">
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                <div style="grid-column: 1 / -1;">
+                    <label for="title" style="display:block; font-weight:600; margin-bottom:0.5rem;">Resource Title *</label>
+                    <input id="title" name="title" type="text" required placeholder="Enter title" style="width:100%; padding:0.75rem; border-radius:8px; border:1px solid #e5e7eb;">
+                </div>
+
+                <div>
+                    <label for="category" style="display:block; font-weight:600; margin-bottom:0.5rem;">Category *</label>
+                    <select id="category" name="category" required style="width:100%; padding:0.75rem; border-radius:8px; border:1px solid #e5e7eb;">
+                        {% for value, label in categories %}
+                        <option value="{{ value }}">{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label for="content_type" style="display:block; font-weight:600; margin-bottom:0.5rem;">Content Type *</label>
+                    <select id="content_type" name="content_type" required style="width:100%; padding:0.75rem; border-radius:8px; border:1px solid #e5e7eb;">
+                        <option value="article">Article</option>
+                        <option value="video">Video</option>
+                        <option value="book">Book/PDF</option>
+                        <option value="website">Website</option>
+                        <option value="app">Mobile App</option>
+                        <option value="course">Online Course</option>
+                        <option value="podcast">Podcast</option>
+                        <option value="infographic">Infographic</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="age_group" style="display:block; font-weight:600; margin-bottom:0.5rem;">Age Group *</label>
+                    <select id="age_group" name="age_group" required style="width:100%; padding:0.75rem; border-radius:8px; border:1px solid #e5e7eb;">
+                        <option value="all_ages">All Ages</option>
+                        <option value="0-6_months">0-6 Months</option>
+                        <option value="6-12_months">6-12 Months</option>
+                        <option value="1-2_years">1-2 Years</option>
+                        <option value="2-3_years">2-3 Years</option>
+                        <option value="3-4_years">3-4 Years</option>
+                        <option value="4-5_years">4-5 Years</option>
+                        <option value="5-6_years">5-6 Years</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="author" style="display:block; font-weight:600; margin-bottom:0.5rem;">Author</label>
+                    <input id="author" name="author" type="text" placeholder="Author name" style="width:100%; padding:0.75rem; border-radius:8px; border:1px solid #e5e7eb;">
+                </div>
+
+                <div>
+                    <label for="source" style="display:block; font-weight:600; margin-bottom:0.5rem;">Source Organization</label>
+                    <input id="source" name="source" type="text" placeholder="Source name" style="width:100%; padding:0.75rem; border-radius:8px; border:1px solid #e5e7eb;">
+                </div>
+
+                <div>
+                    <label for="reading_time" style="display:block; font-weight:600; margin-bottom:0.5rem;">Reading Time (min)</label>
+                    <input id="reading_time" name="reading_time" type="number" min="1" placeholder="Estimated time" style="width:100%; padding:0.75rem; border-radius:8px; border:1px solid #e5e7eb;">
+                </div>
+
+                <div style="grid-column: 1 / -1;">
+                    <label for="description" style="display:block; font-weight:600; margin-bottom:0.5rem;">Description *</label>
+                    <textarea id="description" name="description" rows="4" required placeholder="Provide a detailed description" style="width:100%; padding:0.75rem; border-radius:8px; border:1px solid #e5e7eb;"></textarea>
+                </div>
+
+                <div>
+                    <label for="url" style="display:block; font-weight:600; margin-bottom:0.5rem;">URL (Link)</label>
+                    <input id="url" name="url" type="url" placeholder="https://example.com" style="width:100%; padding:0.75rem; border-radius:8px; border:1px solid #e5e7eb;">
+                </div>
+
+                <div>
+                    <label for="resource_file" style="display:block; font-weight:600; margin-bottom:0.5rem;">Upload File (Image, Video, PDF, Word)</label>
+                    <input id="resource_file" name="resource_file" type="file" style="width:100%; padding:0.5rem; border-radius:8px; border:1px solid #e5e7eb; background: #fff;">
+                    <p style="font-size: 0.8rem; color: #64748b; margin-top: 0.25rem;">Supports images, videos, PDFs, and Word docs.</p>
+                </div>
+
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <label class="checkbox-container" style="display:flex; align-items:center; gap:0.5rem; cursor:pointer;">
+                        <input type="checkbox" name="is_featured"> Featured Resource
+                    </label>
+                    <label class="checkbox-container" style="display:flex; align-items:center; gap:0.5rem; cursor:pointer;">
+                        <input type="checkbox" name="is_active" checked> Active
+                    </label>
+                </div>
+            </div>
+
+            <div style="display:flex; gap:0.75rem; justify-content:flex-end; margin-top:2rem; border-top: 1px solid #e5e7eb; padding-top: 1.5rem;">
+                <a href="{{ next }}" class="btn" style="background:#64748b; color:white; padding:0.75rem 1.5rem; border-radius:8px; text-decoration:none; font-weight:600;">Cancel</a>
+                <button type="submit" class="btn" style="background: linear-gradient(135deg, #10b981, #059669); color:white; border:none; padding:0.75rem 2rem; border-radius:8px; font-weight:600; cursor:pointer;">
+                    <i class="fas fa-save"></i> Save Resource
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

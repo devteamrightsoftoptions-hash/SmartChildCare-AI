@@ -1,0 +1,215 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Educational Resource | SMART CHILD CARE{% endblock %}
+
+{% block extra_css %}
+<style>
+body {
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.main-content {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.form-container {
+    background: rgba(255, 255, 255, 0.95);
+    padding: 2.5rem;
+    border-radius: 20px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+    backdrop-filter: blur(10px);
+}
+
+.form-header {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.form-header h2 {
+    color: #333;
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-group.full-width {
+    grid-column: 1 / -1;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    color: #333;
+    font-weight: 500;
+}
+
+.form-control {
+    width: 100%;
+    padding: 12px 15px;
+    border: 2px solid #e1e5e9;
+    border-radius: 10px;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    box-sizing: border-box;
+}
+
+.checkbox-group {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.btn {
+    padding: 14px 30px;
+    border: none;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+}
+
+.btn-secondary {
+    background: #6c757d;
+    color: white;
+}
+
+.form-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    margin-top: 2rem;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="main-content">
+    <div class="form-container">
+        <div class="form-header">
+            <h2>Edit Educational Resource</h2>
+            <p>Update content for parents and caregivers</p>
+        </div>
+        
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <div class="form-grid">
+                <div class="form-group full-width">
+                    <label for="title">Resource Title *</label>
+                    <input type="text" id="title" name="title" class="form-control" value="{{ resource.title }}" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="category">Category *</label>
+                    <select id="category" name="category" class="form-control" required>
+                        {% for value, label in categories %}
+                        <option value="{{ value }}" {% if resource.category == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="content_type">Content Type *</label>
+                    <select id="content_type" name="content_type" class="form-control" required>
+                        {% for value, label in content_types %}
+                        <option value="{{ value }}" {% if resource.content_type == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="age_group">Age Group *</label>
+                    <select id="age_group" name="age_group" class="form-control" required>
+                        {% for value, label in age_groups %}
+                        <option value="{{ value }}" {% if resource.age_group == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="author">Author</label>
+                    <input type="text" id="author" name="author" class="form-control" value="{{ resource.author|default:'' }}">
+                </div>
+                
+                <div class="form-group">
+                    <label for="source">Source/Organization</label>
+                    <input type="text" id="source" name="source" class="form-control" value="{{ resource.source|default:'' }}">
+                </div>
+                
+                <div class="form-group">
+                    <label for="reading_time">Reading Time (minutes)</label>
+                    <input type="number" id="reading_time" name="reading_time" class="form-control" value="{{ resource.reading_time|default:'' }}" min="1" max="300">
+                </div>
+                
+                <div class="form-group">
+                    <label for="url">URL</label>
+                    <input type="url" id="url" name="url" class="form-control" value="{{ resource.url|default:'' }}" placeholder="https://example.com/resource">
+                </div>
+                
+                <div class="form-group full-width">
+                    <label for="description">Description *</label>
+                    <textarea id="description" name="description" class="form-control" required rows="6">{{ resource.description }}</textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="file_path">Upload File (current: {{ resource.file_path|default:'None' }})</label>
+                    <input type="file" id="file_path" name="file_path" class="form-control">
+                    <p style="font-size: 0.8rem; color: #64748b; margin-top: 0.25rem;">Leave empty to keep current file.</p>
+                </div>
+                
+                <div class="form-group">
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="is_featured" name="is_featured" {% if resource.is_featured %}checked{% endif %}>
+                        <label for="is_featured">Featured Resource</label>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="is_active" name="is_active" {% if resource.is_active %}checked{% endif %}>
+                        <label for="is_active">Active</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> Update Resource
+                </button>
+                <a href="{% url 'education_resources' %}" class="btn btn-secondary">
+                    <i class="fas fa-times"></i> Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,272 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Add Growth Record - {{ child.child_name }} | Child Growth Planner{% endblock %}
+
+{% block extra_css %}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+    :root {
+        --primary-green: #10b981;
+        --primary-dark: #059669;
+        --bg-green: #f0fdf4;
+        --text-dark: #1e293b;
+        --text-muted: #64748b;
+        --card-bg: #ffffff;
+    }
+
+    body {
+        font-family: 'Inter', sans-serif;
+        background-color: var(--bg-green) !important;
+        min-height: 100vh;
+        margin: 0;
+        padding: 40px 20px;
+    }
+
+    .main-content {
+        max-width: 1300px;
+        margin: 0 auto;
+        animation: fadeIn 0.8s ease-out;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .form-container {
+        background: var(--card-bg);
+        padding: 40px;
+        border-radius: 24px;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 10px 10px -5px rgba(0, 0, 0, 0.01);
+        border: 1px solid #e2e8f0;
+    }
+
+    .form-header {
+        text-align: center;
+        margin-bottom: 32px;
+    }
+
+    .form-header h2 {
+        color: var(--text-dark);
+        font-size: 1.875rem;
+        font-weight: 700;
+        margin-bottom: 8px;
+        letter-spacing: -0.025em;
+    }
+
+    .form-header p {
+        color: var(--text-muted);
+        font-size: 1rem;
+    }
+
+    .child-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--bg-green);
+        color: var(--primary-dark);
+        padding: 8px 16px;
+        border-radius: 100px;
+        font-weight: 600;
+        font-size: 0.875rem;
+        margin-bottom: 24px;
+        border: 1px solid #d1fae5;
+    }
+
+    .form-group {
+        margin-bottom: 24px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: var(--text-dark);
+        font-weight: 600;
+        font-size: 0.95rem;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 14px 16px;
+        background: #f8fafc;
+        border: 2px solid #f1f5f9;
+        border-radius: 12px;
+        font-size: 1rem;
+        color: var(--text-dark);
+        transition: all 0.2s ease;
+        box-sizing: border-box;
+        font-family: inherit;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--primary-green);
+        background: white;
+        box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1);
+    }
+
+    .form-control::placeholder {
+        color: #94a3b8;
+    }
+
+    .field-error {
+        font-size: 0.875rem;
+        color: #ef4444;
+        margin-top: 6px;
+        font-weight: 500;
+    }
+
+    .btn {
+        width: 100%;
+        padding: 16px;
+        border: none;
+        border-radius: 12px;
+        font-size: 1rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        font-family: inherit;
+    }
+
+    .btn-primary {
+        background: var(--primary-green);
+        color: white;
+        box-shadow: 0 10px 15px -3px rgba(16, 185, 129, 0.2);
+    }
+
+    .btn-primary:hover {
+        background: var(--primary-dark);
+        transform: translateY(-2px);
+        box-shadow: 0 20px 25px -5px rgba(16, 185, 129, 0.2);
+    }
+
+    .btn-secondary {
+        background: white;
+        color: var(--text-muted);
+        border: 1px solid #e2e8f0;
+        margin-top: 12px;
+        text-decoration: none;
+    }
+
+    .btn-secondary:hover {
+        background: #f8fafc;
+        border-color: #cbd5e1;
+        color: var(--text-dark);
+    }
+
+    /* Hide sidebar related messages if any */
+    .messages-container {
+        display: none !important;
+    }
+
+    @media (max-width: 640px) {
+        .form-container {
+            padding: 24px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="main-content">
+    <div class="form-container">
+        <div style="text-align: center;">
+            <div class="child-badge">
+                <i class="fas fa-child"></i>
+                {{ child.child_name }}
+            </div>
+        </div>
+        
+        <div class="form-header">
+            <h2>Track New Growth</h2>
+            <p>Enter current measurements to monitor development</p>
+        </div>
+        
+        <form method="post">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="record_date">Date of Measurement</label>
+                <input type="date" id="record_date" name="record_date" class="form-control" 
+                       value="{% if record_date %}{{ record_date }}{% else %}{% now 'Y-m-d' %}{% endif %}" 
+                       max="{% now 'Y-m-d' %}" required>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div class="form-group">
+                    <label for="height">Height (cm)</label>
+                    <input type="number" id="height" name="height" class="form-control" 
+                           inputmode="decimal" step="0.1" min="40" max="120" 
+                           placeholder="Ex: 76.5"
+                           value="{% if height %}{{ height }}{% endif %}" required>
+                    <div class="field-error" id="height-error"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="weight">Weight (kg)</label>
+                    <input type="number" id="weight" name="weight" class="form-control" 
+                           inputmode="decimal" step="0.01" min="2" max="25" 
+                           placeholder="Ex: 11.2"
+                           value="{% if weight %}{{ weight }}{% endif %}" required>
+                    <div class="field-error" id="weight-error"></div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="note">Notes (Optional)</label>
+                <textarea id="note" name="note" class="form-control" 
+                          rows="3" placeholder="How is the baby doing today?">{% if note %}{{ note }}{% endif %}</textarea>
+            </div>
+            
+            <div style="margin-top: 32px;">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-plus-circle"></i> Add Record
+                </button>
+                <a href="{% url 'growth_list' cid=child.id %}" class="btn btn-secondary">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('form');
+    const heightInput = document.getElementById('height');
+    const weightInput = document.getElementById('weight');
+    const heightError = document.getElementById('height-error');
+    const weightError = document.getElementById('weight-error');
+
+    form.addEventListener('submit', function(event) {
+        let valid = true;
+        const hVal = parseFloat(heightInput.value);
+        const wVal = parseFloat(weightInput.value);
+
+        heightError.textContent = '';
+        weightError.textContent = '';
+
+        if (isNaN(hVal) || hVal < 40 || hVal > 120) {
+            heightError.textContent = 'Please enter between 40-120 cm';
+            valid = false;
+        }
+
+        if (isNaN(wVal) || wVal < 2 || wVal > 25) {
+            weightError.textContent = 'Please enter between 2-25 kg';
+            valid = false;
+        }
+
+        if (!valid) {
+            event.preventDefault();
+        }
+    });
+});
+</script>
+{% block footer %}{% endblock %}
+{% endblock %}

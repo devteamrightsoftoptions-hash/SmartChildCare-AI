@@ -1,0 +1,528 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Vaccination Schedule - {{ child.child_name }} | Child Growth Planner{% endblock %}
+
+{% block extra_css %}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+    :root {
+        --primary-green: #10b981;
+        --primary-dark: #059669;
+        --bg-green: #f0fdf4;
+        --text-dark: #1e293b;
+        --text-muted: #64748b;
+        --card-bg: #ffffff;
+        --accent-blue: #3b82f6;
+        --accent-orange: #f59e0b;
+        --accent-red: #ef4444;
+    }
+
+    body {
+        font-family: 'Inter', sans-serif;
+        background-color: var(--bg-green) !important;
+        min-height: 100vh;
+        margin: 0;
+        padding: 40px 20px;
+    }
+
+    .main-content {
+        max-width: 1600px;
+        margin: 0 auto;
+        animation: fadeIn 0.8s ease-out;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .header-card {
+        background: var(--card-bg);
+        padding: 32px;
+        border-radius: 24px;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+        margin-bottom: 32px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border: 1px solid #e2e8f0;
+    }
+
+    .child-info h1 {
+        color: var(--text-dark);
+        font-size: 2rem;
+        font-weight: 800;
+        margin: 0 0 8px 0;
+        letter-spacing: -0.025em;
+    }
+
+    .child-info p {
+        color: var(--text-muted);
+        margin: 0;
+        font-size: 1rem;
+    }
+
+    .btn-back {
+        background: #f1f5f9;
+        color: var(--text-dark);
+        padding: 12px 20px;
+        border-radius: 12px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: 1px solid #e2e8f0;
+    }
+
+    .btn-back:hover {
+        background: #e2e8f0;
+        transform: translateX(-4px);
+    }
+
+    .dashboard-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 32px;
+        align-items: start;
+    }
+
+    .card {
+        background: var(--card-bg);
+        border-radius: 24px;
+        padding: 32px;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+        border: 1px solid #e2e8f0;
+        height: 700px;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .card-content-scroll {
+        flex: 1;
+        overflow-y: auto;
+        padding-right: 12px;
+    }
+
+    /* Custom scrollbar */
+    .card-content-scroll::-webkit-scrollbar {
+        width: 6px;
+    }
+    .card-content-scroll::-webkit-scrollbar-track {
+        background: #f1f5f9;
+        border-radius: 10px;
+    }
+    .card-content-scroll::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 10px;
+    }
+    .card-content-scroll::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
+    }
+
+    .section-title {
+        color: var(--text-dark);
+        font-size: 1.25rem;
+        font-weight: 700;
+        margin-bottom: 24px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .section-title i {
+        color: var(--primary-green);
+    }
+
+    /* Upcoming Alert Box */
+    .alert-box {
+        background: #ecfdf5;
+        border: 1px solid #d1fae5;
+        border-left: 4px solid var(--primary-green);
+        border-radius: 16px;
+        padding: 20px;
+        margin-bottom: 24px;
+    }
+
+    .alert-title {
+        color: var(--primary-dark);
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 12px;
+    }
+
+    .alert-items {
+        display: grid;
+        gap: 8px;
+    }
+
+    .alert-item {
+        font-size: 0.9rem;
+        color: #065f46;
+        display: flex;
+        justify-content: space-between;
+    }
+
+    /* Vaccination Items */
+    .vaccination-list {
+        display: grid;
+        gap: 16px;
+    }
+
+    .vaccination-item {
+        background: #f8fafc;
+        border: 1px solid #f1f5f9;
+        border-radius: 16px;
+        padding: 24px;
+        transition: all 0.2s ease;
+        border-left: 6px solid #e2e8f0;
+    }
+
+    .vaccination-item.administered { border-left-color: var(--primary-green); background: #f0fdf4; }
+    .vaccination-item.overdue { border-left-color: var(--accent-red); background: #fef2f2; }
+    .vaccination-item.due-soon { border-left-color: var(--accent-orange); background: #fffbeb; }
+
+    .item-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 16px;
+    }
+
+    .vaccine-name {
+        font-weight: 700;
+        color: var(--text-dark);
+        font-size: 1.1rem;
+        margin-bottom: 4px;
+    }
+
+    .vaccine-desc {
+        font-size: 0.875rem;
+        color: var(--text-muted);
+        line-height: 1.4;
+    }
+
+    .status-badge {
+        padding: 6px 14px;
+        border-radius: 100px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.025em;
+    }
+
+    .status-administered { background: #d1fae5; color: #065f46; }
+    .status-overdue { background: #fee2e2; color: #991b1b; }
+    .status-pending { background: #fef3c7; color: #92400e; }
+
+    .item-details {
+        display: flex;
+        gap: 24px;
+        margin-bottom: 20px;
+        background: rgba(255,255,255,0.5);
+        padding: 12px 16px;
+        border-radius: 12px;
+    }
+
+    .detail-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .detail-label {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        font-weight: 600;
+        margin-bottom: 4px;
+    }
+
+    .detail-value {
+        font-weight: 600;
+        color: var(--text-dark);
+        font-size: 0.9rem;
+    }
+
+    .action-row {
+        display: flex;
+        gap: 12px;
+    }
+
+    .action-btn {
+        padding: 10px 16px;
+        border-radius: 10px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.2s ease;
+    }
+
+    .btn-mark { background: var(--primary-green); color: white; }
+    .btn-mark:hover { background: var(--primary-dark); transform: scale(1.02); }
+    .btn-edit { background: #eff6ff; color: var(--accent-blue); }
+    .btn-edit:hover { background: #dbeafe; }
+    .btn-delete { background: #fef2f2; color: var(--accent-red); }
+    .btn-delete:hover { background: #fee2e2; }
+
+    /* Stats Table */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        margin-bottom: 24px;
+    }
+
+    .stat-card {
+        background: #f8fafc;
+        padding: 16px;
+        border-radius: 16px;
+        text-align: center;
+        border: 1px solid #f1f5f9;
+    }
+
+    .stat-val {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: var(--text-dark);
+    }
+
+    .stat-label {
+        font-size: 0.7rem;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        font-weight: 600;
+        margin-top: 4px;
+    }
+
+    .table-container {
+        overflow-x: auto;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.875rem;
+    }
+
+    th {
+        text-align: left;
+        padding: 12px;
+        background: #f8fafc;
+        color: var(--text-muted);
+        font-weight: 600;
+        border-bottom: 2px solid #f1f5f9;
+    }
+
+    td {
+        padding: 16px 12px;
+        border-bottom: 1px solid #f1f5f9;
+        vertical-align: middle;
+    }
+
+    @media (max-width: 1024px) {
+        .dashboard-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+        .header-card { flex-direction: column; text-align: center; gap: 20px; }
+        .item-details { flex-direction: column; gap: 12px; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="main-content">
+    <!-- Page Header -->
+    <div class="header-card">
+        <div class="child-info">
+            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 8px;">
+                <i class="fas fa-syringe" style="color: var(--primary-green); font-size: 1.5rem;"></i>
+                <h1>Vaccination Schedule</h1>
+            </div>
+            <p>Managing healthcare journey for {{ child.child_name }}</p>
+        </div>
+    </div>
+
+    <div class="dashboard-grid">
+        <!-- Left Column: Detailed Schedule -->
+        <div class="card">
+            <h2 class="section-title">
+                <i class="fas fa-calendar-alt"></i>
+                Detailed Schedule
+            </h2>
+
+            <!-- Upcoming Summary -->
+            <div class="alert-box">
+                <div class="alert-title">
+                    <i class="fas fa-bell"></i>
+                    Next {{ upcoming_days }} Days
+                </div>
+                <div class="alert-items">
+                    {% for v in upcoming_vaccinations|slice:":5" %}
+                        <div class="alert-item">
+                            <span>{{ v.vaccine_schedule.vaccine_name }}</span>
+                            <strong>{{ v.scheduled_date|date:'M d, Y' }}</strong>
+                        </div>
+                    {% empty %}
+                        <div style="font-size: 0.875rem; color: #065f46; opacity: 0.8;">
+                            No vaccinations scheduled for the next {{ upcoming_days }} days.
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="card-content-scroll">
+                <div class="vaccination-list">
+                    {% for vaccination in vaccinations %}
+                    <div class="vaccination-item 
+                        {% if vaccination.status == 'administered' %}administered
+                        {% elif vaccination.status == 'overdue' %}overdue
+                        {% elif vaccination.scheduled_date <= upcoming_date %}due-soon
+                        {% endif %}">
+                        
+                        <div class="item-header">
+                            <div>
+                                <div class="vaccine-name">{{ vaccination.vaccine_schedule.vaccine_name }}</div>
+                                <div class="vaccine-desc">{{ vaccination.vaccine_schedule.description|truncatewords:12 }}</div>
+                            </div>
+                            <span class="status-badge 
+                                {% if vaccination.status == 'administered' %}status-administered
+                                {% elif vaccination.status == 'overdue' %}status-overdue
+                                {% else %}status-pending
+                                {% endif %}">
+                                {% if vaccination.status == 'administered' %}Done
+                                {% elif vaccination.status == 'overdue' %}Overdue
+                                {% elif vaccination.status == 'due' %}Today
+                                {% else %}Pending{% endif %}
+                            </span>
+                        </div>
+
+                        <div class="item-details">
+                            <div class="detail-group">
+                                <span class="detail-label">Scheduled</span>
+                                <span class="detail-value">{{ vaccination.scheduled_date|date:'M d, Y' }}</span>
+                            </div>
+                            {% if vaccination.administered_date %}
+                            <div class="detail-group">
+                                <span class="detail-label">Given On</span>
+                                <span class="detail-value">{{ vaccination.administered_date|date:'M d, Y' }}</span>
+                            </div>
+                            {% endif %}
+                            <div class="detail-group">
+                                <span class="detail-label">Type</span>
+                                <span class="detail-value" style="color: var(--primary-green);">{{ vaccination.vaccine_schedule.get_vaccine_type_display }}</span>
+                            </div>
+                        </div>
+
+                        <div class="action-row">
+                            {% if not user.is_superuser %}
+                                {% if vaccination.status != 'administered' and vaccination.scheduled_date <= today %}
+                                <a href="{% url 'mark_vaccine_administered' vaccination.id %}" class="action-btn btn-mark">
+                                    <i class="fas fa-check"></i> Mark Done
+                                </a>
+                                {% endif %}
+                                
+                                <a href="{% url 'mark_vaccine_administered' vaccination.id %}" class="action-btn btn-edit">
+                                    <i class="fas fa-edit"></i> Edit
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Stats & History -->
+        <div class="card">
+            <h2 class="section-title">
+                <i class="fas fa-chart-pie"></i>
+                Overview Stats
+            </h2>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-val" style="color: var(--primary-green);">{{ completed_count }}</div>
+                    <div class="stat-label">Done</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-val" style="color: var(--accent-red);">{{ overdue_count }}</div>
+                    <div class="stat-label">Overdue</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-val">{{ vaccinations|length }}</div>
+                    <div class="stat-label">Total</div>
+                </div>
+            </div>
+
+            <div class="card-content-scroll" style="margin-top: 12px;">
+                <h2 class="section-title">
+                    <i class="fas fa-history"></i>
+                    Full History
+                </h2>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Vaccine</th>
+                                <th>Status</th>
+                                <th>Scheduled</th>
+                                <th>Administered</th>
+                                <th>Provider</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for v in vaccinations %}
+                            <tr>
+                                <td style="font-weight: 700; color: var(--text-dark); border-left: 3px solid {% if v.status == 'administered' %}#10b981{% elif v.status == 'overdue' %}#ef4444{% else %}#e2e8f0{% endif %};">
+                                    {{ v.vaccine_schedule.vaccine_name }}
+                                </td>
+                                <td>
+                                    {% if v.status == 'administered' %}
+                                    <span style="color: var(--primary-green); font-weight: 800; font-size: 0.9rem;">✓ Done</span>
+                                    {% elif v.status == 'overdue' %}
+                                    <span style="color: var(--accent-red); font-weight: 700; font-size: 0.8rem;">⚠️ Overdue</span>
+                                    {% else %}
+                                    <span style="color: var(--text-muted); font-size: 0.8rem;">⏳ Pending</span>
+                                    {% endif %}
+                                </td>
+                                <td style="color: var(--text-muted); font-size: 0.85rem; font-weight: 500;">
+                                    {{ v.scheduled_date|date:'M d, Y' }}
+                                </td>
+                                <td style="font-size: 0.85rem; font-weight: 700; color: var(--text-dark);">
+                                    {% if v.administered_date %}
+                                        {{ v.administered_date|date:'M d, Y' }}
+                                    {% else %}
+                                        <span style="color: #cbd5e1; font-weight: 400;">—</span>
+                                    {% endif %}
+                                </td>
+                                <td style="font-size: 0.85rem; color: var(--text-muted);">
+                                    {% if v.administered_by %}
+                                        {{ v.administered_by }}
+                                    {% elif v.status == 'administered' %}
+                                        <span style="font-style: italic;">Not specified</span>
+                                    {% else %}
+                                        <span style="color: #cbd5e1;">—</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block footer %}{% endblock %}

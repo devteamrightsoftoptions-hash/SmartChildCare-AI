@@ -1,0 +1,413 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Vaccine Timeline - {{ child.child_name }} | SMART CHILD CARE{% endblock %}
+
+{% block extra_css %}
+<style>
+body {
+    font-family: 'Inter', sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    margin: 0;
+    padding: 20px;
+}
+
+.main-content {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.header {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    padding: 2rem;
+    border-radius: 20px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+    margin-bottom: 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.child-info h1 {
+    color: #333;
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+}
+
+.child-info p {
+    color: #666;
+    margin: 0;
+}
+
+.summary-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.summary-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    padding: 1.5rem;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    text-align: center;
+}
+
+.summary-card h3 {
+    color: #667eea;
+    font-size: 2rem;
+    margin: 0;
+}
+
+.summary-card p {
+    color: #666;
+    margin: 0.5rem 0 0 0;
+}
+
+.timeline-container {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    padding: 2rem;
+    border-radius: 20px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+}
+
+.timeline-header {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.timeline-header h2 {
+    color: #333;
+    font-size: 1.8rem;
+    margin-bottom: 0.5rem;
+}
+
+.timeline {
+    position: relative;
+    padding: 2rem 0;
+}
+
+.timeline::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    transform: translateX(-50%);
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 3rem;
+    display: flex;
+    align-items: center;
+}
+
+.timeline-item:nth-child(odd) {
+    flex-direction: row-reverse;
+}
+
+.timeline-content {
+    background: #f8f9fa;
+    padding: 1.5rem;
+    border-radius: 15px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    width: 45%;
+    position: relative;
+    transition: all 0.3s ease;
+}
+
+.timeline-content:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+}
+
+.timeline-content::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 20px;
+    height: 20px;
+    background: #f8f9fa;
+    border: 3px solid #667eea;
+    border-radius: 50%;
+    transform: translateY(-50%);
+}
+
+.timeline-item:nth-child(odd) .timeline-content::before {
+    left: -40px;
+}
+
+.timeline-item:nth-child(even) .timeline-content::before {
+    right: -40px;
+}
+
+.timeline-dot {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 20px;
+    height: 20px;
+    background: #667eea;
+    border: 4px solid white;
+    border-radius: 50%;
+    z-index: 1;
+    box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.2);
+}
+
+.timeline-item.completed .timeline-dot {
+    background: #28a745;
+    box-shadow: 0 0 0 4px rgba(40, 167, 69, 0.2);
+}
+
+.timeline-item.overdue .timeline-dot {
+    background: #dc3545;
+    box-shadow: 0 0 0 4px rgba(220, 53, 69, 0.2);
+}
+
+.timeline-item.pending .timeline-dot {
+    background: #ffc107;
+    box-shadow: 0 0 0 4px rgba(255, 193, 7, 0.2);
+}
+
+.age-group {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.vaccine-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.vaccine-item {
+    background: white;
+    padding: 1rem;
+    border-radius: 10px;
+    margin-bottom: 0.5rem;
+    border-left: 4px solid #e9ecef;
+    transition: all 0.3s ease;
+}
+
+.vaccine-item:hover {
+    transform: translateX(5px);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+}
+
+.vaccine-item.administered {
+    border-left-color: #28a745;
+    background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+}
+
+.vaccine-item.overdue {
+    border-left-color: #dc3545;
+    background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+}
+
+.vaccine-item.due {
+    border-left-color: #ffc107;
+    background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+}
+
+.vaccine-name {
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 0.5rem;
+}
+
+.vaccine-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.9rem;
+    color: #666;
+}
+
+.status-badge {
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.status-administered {
+    background: #28a745;
+    color: white;
+}
+
+.status-overdue {
+    background: #dc3545;
+    color: white;
+}
+
+.status-due {
+    background: #ffc107;
+    color: #333;
+}
+
+.status-not_due {
+    background: #6c757d;
+    color: white;
+}
+
+.back-btn {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 25px;
+    text-decoration: none;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.back-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+}
+
+.empty-state {
+    text-align: center;
+    padding: 3rem;
+    color: #666;
+}
+
+@media (max-width: 768px) {
+    .timeline::before {
+        left: 30px;
+    }
+    
+    .timeline-item {
+        flex-direction: row !important;
+        margin-left: 60px;
+    }
+    
+    .timeline-content {
+        width: 100%;
+    }
+    
+    .timeline-content::before {
+        left: -40px !important;
+        right: auto !important;
+    }
+    
+    .timeline-dot {
+        left: 30px;
+    }
+    
+    .header {
+        flex-direction: column;
+        text-align: center;
+        gap: 1rem;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="header">
+    <div class="child-info">
+        <h1>{{ child.child_name }}'s Vaccine Timeline</h1>
+        <p>Interactive vaccination journey visualization</p>
+    </div>
+    <a href="{% url 'vaccination_schedule' child.id %}" class="back-btn">
+        <i class="fas fa-arrow-left"></i> Back to Schedule
+    </a>
+</div>
+
+<!-- Summary Cards -->
+<div class="summary-cards">
+    <div class="summary-card">
+        <h3>{{ summary.total_vaccines }}</h3>
+        <p>Total Vaccines</p>
+    </div>
+    <div class="summary-card">
+        <h3>{{ summary.administered }}</h3>
+        <p>Completed</p>
+    </div>
+    <div class="summary-card">
+        <h3>{{ summary.overdue }}</h3>
+        <p>Overdue</p>
+    </div>
+    <div class="summary-card">
+        <h3>{{ summary.completion_percentage }}%</h3>
+        <p>Completion</p>
+    </div>
+</div>
+
+<div class="timeline-container">
+    <div class="timeline-header">
+        <h2>📅 Vaccination Timeline</h2>
+        <p>Track your child's immunization journey from birth to 10 years</p>
+    </div>
+    
+    {% if timeline_data %}
+        <div class="timeline">
+            {% for age_group, vaccines in timeline_data.items %}
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <div class="age-group">
+                            <i class="fas fa-clock"></i> {{ age_group }}
+                        </div>
+                        <ul class="vaccine-list">
+                            {% for vaccine in vaccines %}
+                            <li class="vaccine-item {{ vaccine.status }}">
+                                <div class="vaccine-name">
+                                    {{ vaccine.vaccine_name }}
+                                    {% if vaccine.is_booster %}
+                                        <span style="background: #17a2b8; color: white; padding: 2px 6px; border-radius: 8px; font-size: 0.7rem;">
+                                            Booster
+                                        </span>
+                                    {% endif %}
+                                </div>
+                                <div class="vaccine-meta">
+                                    <span>{{ vaccine.vaccine_type }}</span>
+                                    <span class="status-badge status-{{ vaccine.status }}">
+                                        {% if vaccine.status == 'administered' %}✓ Done
+                                        {% elif vaccine.status == 'overdue' %}⚠️ Overdue
+                                        {% elif vaccine.status == 'due' %}📅 Due
+                                        {% else %}⏳ Pending{% endif %}
+                                    </span>
+                                </div>
+                                {% if vaccine.administered_date %}
+                                <div style="font-size: 0.8rem; color: #666; margin-top: 0.5rem;">
+                                    <i class="fas fa-check-circle"></i> Administered: {{ vaccine.administered_date|date:'M d, Y' }}
+                                </div>
+                                {% endif %}
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    <div class="timeline-dot"></div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <i class="fas fa-syringe"></i>
+            <h3>No Timeline Data</h3>
+            <p>Vaccination timeline will be generated based on {{ child.child_name }}'s age</p>
+            <a href="{% url 'update_all_vaccines' child.id %}" class="back-btn">
+                <i class="fas fa-sync"></i> Generate Timeline
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

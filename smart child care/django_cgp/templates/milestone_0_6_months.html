@@ -1,0 +1,444 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}0-6 Months Milestones - {{ child.child_name }} | Child Growth Planner{% endblock %}
+
+{% block extra_css %}
+<style>
+body {
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.main-content {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.header {
+    background: white;
+    padding: 2rem;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    margin-bottom: 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.child-info h1 {
+    color: #333;
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+}
+
+.child-info p {
+    color: #666;
+    margin: 0;
+}
+
+.age-badge {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 4px 8px;
+    border-radius: 15px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    margin-left: 10px;
+}
+
+.progress-section {
+    background: white;
+    padding: 2rem;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    margin-bottom: 2rem;
+}
+
+.progress-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.progress-title {
+    color: #333;
+    font-size: 1.5rem;
+    margin: 0;
+}
+
+.reset-btn {
+    background: #6c757d;
+    color: white;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.reset-btn:hover {
+    background: #5a6268;
+    transform: translateY(-2px);
+}
+
+.progress-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.stat-card {
+    background: #f8f9fa;
+    padding: 1.5rem;
+    border-radius: 10px;
+    text-align: center;
+    transition: all 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+.stat-value {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #667eea;
+    margin-bottom: 0.5rem;
+}
+
+.stat-label {
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 8px;
+    background: #e9ecef;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-top: 0.5rem;
+}
+
+.progress-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.3s ease;
+}
+
+.progress-fill.excellent { background: #28a745; }
+.progress-fill.good { background: #17a2b8; }
+.progress-fill.developing { background: #ffc107; }
+.progress-fill.needs_attention { background: #fd7e14; }
+
+.milestones-section {
+    background: white;
+    padding: 2rem;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    margin-bottom: 2rem;
+}
+
+.section-title {
+    color: #333;
+    font-size: 1.5rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.milestone-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+}
+
+.milestone-card {
+    background: #f8f9fa;
+    padding: 1.5rem;
+    border-radius: 10px;
+    border-left: 4px solid #e9ecef;
+    transition: all 0.3s ease;
+}
+
+.milestone-card.achieved {
+    border-left-color: #28a745;
+    background: #d4edda;
+}
+
+.milestone-card:hover {
+    transform: translateX(5px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+.milestone-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+}
+
+.milestone-text {
+    color: #333;
+    font-size: 1.1rem;
+    line-height: 1.4;
+    flex: 1;
+    margin-bottom: 1rem;
+}
+
+.milestone-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.status-btn {
+    padding: 6px 12px;
+    border: none;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.status-btn.achieved {
+    background: #28a745;
+    color: white;
+}
+
+.status-btn.pending {
+    background: #ffc107;
+    color: #212529;
+}
+
+.status-btn:hover {
+    transform: scale(1.05);
+}
+
+.milestone-info {
+    color: #666;
+    font-size: 0.8rem;
+    margin-top: 0.5rem;
+}
+
+.tips-section {
+    background: white;
+    padding: 2rem;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    margin-bottom: 2rem;
+}
+
+.tips-list {
+    list-style: none;
+    padding: 0;
+}
+
+.tips-list li {
+    background: #f8f9fa;
+    padding: 1rem;
+    margin-bottom: 0.5rem;
+    border-radius: 8px;
+    border-left: 4px solid #667eea;
+    color: #333;
+    font-size: 0.9rem;
+}
+
+.next-milestones {
+    background: white;
+    padding: 2rem;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+}
+
+.next-milestones-list {
+    list-style: none;
+    padding: 0;
+}
+
+.next-milestones-list li {
+    background: #f8f9fa;
+    padding: 1rem;
+    margin-bottom: 0.5rem;
+    border-radius: 8px;
+    color: #333;
+    font-size: 0.9rem;
+}
+
+.next-milestones-list li::before {
+    content: "🎯";
+    margin-right: 8px;
+}
+
+@media (max-width: 768px) {
+    .header {
+        flex-direction: column;
+        text-align: center;
+        gap: 1rem;
+    }
+    
+    .progress-stats {
+        grid-template-columns: 1fr 1fr;
+    }
+    
+    .milestone-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="header">
+    <div class="child-info">
+        <h1>0-6 Months Milestones</h1>
+        <p>{{ child.child_name }} - {{ age_months }} months old</p>
+        <span class="age-badge">0-6 Months</span>
+    </div>
+    <a href="{% url 'dashboard' %}" class="back-btn">
+        <i class="fas fa-arrow-left"></i> Back to Dashboard
+    </a>
+</div>
+
+<!-- Progress Section -->
+<div class="progress-section">
+    <div class="progress-header">
+        <h2 class="progress-title">
+            <i class="fas fa-chart-line"></i>
+            Development Progress
+        </h2>
+        <a href="{% url 'reset_0_6_milestone_questions' child.id %}" class="reset-btn">
+            <i class="fas fa-sync-alt"></i> Reset Questions
+        </a>
+    </div>
+    
+    <div class="progress-stats">
+        <div class="stat-card">
+            <div class="stat-value">{{ progress_summary.percentage|floatformat:0 }}%</div>
+            <div class="stat-label">Overall Progress</div>
+            <div class="progress-bar">
+                <div class="progress-fill {{ progress_summary.status }}" style="width: {{ progress_summary.percentage }}%"></div>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-value">{{ progress_summary.achieved }}/{{ progress_summary.total_milestones }}</div>
+            <div class="stat-label">Milestones Achieved</div>
+        </div>
+        
+        
+        <div class="stat-card">
+            <div class="stat-value">{{ progress_summary.status|title }}</div>
+            <div class="stat-label">Progress Status</div>
+        </div>
+    </div>
+</div>
+
+<!-- Milestones Section -->
+<div class="milestones-section">
+    <h2 class="section-title">
+        <i class="fas fa-baby"></i>
+        15 Milestones to Review
+    </h2>
+    
+    <div class="milestone-grid">
+        {% for question in questions %}
+        <div class="milestone-card {% if milestone_status.get(question.base_question) == 'achieved' %}achieved{% endif %}">
+            <div class="milestone-header">
+                <div class="milestone-text">{{ question.question }}</div>
+                <div class="milestone-actions">
+                    <button class="status-btn {% if milestone_status.get(question.base_question) == 'achieved' %}achieved{% else %}pending{% endif %}" 
+                            onclick="updateMilestoneStatus('{{ question.milestone_key }}', '{% if milestone_status.get(question.base_question) == 'achieved' %}achieved{% else %}pending{% endif %}')">
+                        {% if milestone_status.get(question.base_question) == 'achieved' %}✓ Achieved{% else %}Pending{% endif %}
+                    </button>
+                </div>
+            </div>
+            
+            <div class="milestone-info">
+                <strong>Base:</strong> {{ question.base_question }}<br>
+                <strong>Variation:</strong> #{{ question.variation_index }}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Developmental Tips -->
+<div class="tips-section">
+    <h2 class="section-title">
+        <i class="fas fa-lightbulb"></i>
+        Developmental Tips for {{ age_months }} Months
+    </h2>
+    
+    <ul class="tips-list">
+        {% for tip in developmental_tips %}
+        <li>{{ tip }}</li>
+        {% endfor %}
+    </ul>
+</div>
+
+<!-- Next Milestones -->
+<div class="next-milestones">
+    <h2 class="section-title">
+        <i class="fas fa-eye"></i>
+        Next Milestones to Watch For
+    </h2>
+    
+    <ul class="next-milestones-list">
+        {% for milestone in next_milestones %}
+        <li>{{ milestone }}</li>
+        {% endfor %}
+    </ul>
+</div>
+
+<script>
+function updateMilestoneStatus(milestoneKey, currentStatus) {
+    const newStatus = currentStatus === 'achieved' ? 'pending' : 'achieved';
+    
+    fetch(`/update_0_6_milestone_status/{{ child.id }}/`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'X-CSRFToken': getCookie('csrftoken')
+        },
+        body: `milestone_key=${milestoneKey}&status=${newStatus}`
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Update UI
+            location.reload(); // Simple reload to show updated status
+        } else {
+            alert('Error updating milestone status');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error updating milestone status');
+    });
+}
+
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+</script>
+{% endblock %}

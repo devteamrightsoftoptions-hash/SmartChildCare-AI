@@ -1,0 +1,9 @@
+age_group,age_range_months,gender,energy_kcal,protein_g,fat_g,calcium_mg,iron_mg,zinc_mg,vitamin_a_mcg,vitamin_c_mg,vitamin_d_IU,iodine_mcg,water_ml
+Infant_0_6,0-6,Male,560,9.1,31,300,0.3,2,350,25,400,90,700
+Infant_0_6,0-6,Female,530,9.1,31,300,0.3,2,350,25,400,90,700
+Infant_7_12,7-12,Male,720,11.0,30,500,5.0,3,400,40,400,90,800
+Infant_7_12,7-12,Female,700,11.0,30,500,5.0,3,400,40,400,90,800
+Toddler_1_3,12-36,Male,1060,13.0,25,600,9.0,5,400,40,600,90,1000
+Toddler_1_3,12-36,Female,1010,13.0,25,600,9.0,5,400,40,600,90,1000
+Preschool_4_5,36-60,Male,1350,19.0,25,600,13.0,6,400,40,600,90,1200
+Preschool_4_5,36-60,Female,1280,19.0,25,600,13.0,6,400,40,600,90,1200

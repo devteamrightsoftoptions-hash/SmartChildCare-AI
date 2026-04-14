@@ -1,0 +1,647 @@
+{% extends 'base.html' %}
+
+{% load static %}
+
+{% block title %}AI-Powered Growth Analytics - {{ child.child_name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+body {
+    font-family: 'Inter', sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.growth-analytics {
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.analytics-header {
+    background: white;
+    padding: 2rem;
+    border-radius: 20px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+    margin-bottom: 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.ai-powered {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+}
+
+.ai-status {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: white;
+    padding: 0.75rem 1rem;
+    border-radius: 10px;
+    font-size: 0.8rem;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    animation: slideIn 0.5s ease-out;
+}
+
+.ai-status.error {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+}
+
+.ai-status.warning {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+}
+
+.ai-status.success {
+    background: linear-gradient(135deg, #10b981, #059669);
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-5px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.chart-section {
+    background: white;
+    border-radius: 20px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+}
+
+.chart-title {
+    color: #1a202c;
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.chart-title i {
+    color: #667eea;
+    font-size: 1.2rem;
+}
+
+.chart-container {
+    background: #f8f9fa;
+    border-radius: 15px;
+    padding: 2rem;
+    margin-bottom: 1rem;
+    position: relative;
+    height: 400px;
+}
+
+.chart-legend {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    font-size: 0.8rem;
+    color: #64748b;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.legend-color {
+    width: 20px;
+    height: 3px;
+    border-radius: 2px;
+}
+
+.legend-child {
+    background: #667eea;
+}
+
+.legend-ai {
+    background: #ef4444;
+}
+
+.legend-who {
+    background: #10b981;
+}
+
+.legend-weight {
+    background: #667eea;
+}
+
+.legend-height {
+    background: #3b82f6;
+}
+
+.legend-bmi {
+    background: #f59e0b;
+}
+
+.legend-who-weight {
+    background: #10b981;
+}
+
+.legend-who-height {
+    background: #10b981;
+}
+
+.legend-who-bmi {
+    background: #10b981;
+}
+
+.legend-child {
+    background: #667eea;
+    border: 2px solid #667eea;
+}
+
+.legend-who {
+    background: rgba(102, 126, 234, 0.3);
+    border: 2px solid rgba(102, 126, 234, 0.3);
+}
+
+.legend-prediction {
+    background: rgba(239, 68, 68, 0.3);
+    border: 2px solid rgba(239, 68, 68, 0.3);
+}
+
+.chart-insights {
+    margin-top: 1rem;
+}
+
+.insight-card {
+    background: linear-gradient(135deg, #e7f3ff, #f0f9ff);
+    border: 1px solid rgba(102, 126, 234, 0.2);
+    border-radius: 10px;
+    padding: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: #1e40af;
+    font-size: 0.9rem;
+}
+
+.insight-card i {
+    color: #3b82f6;
+    font-size: 1rem;
+}
+
+.ai-recommendations {
+    background: white;
+    border-radius: 20px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+}
+
+.recommendations-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+}
+
+.recommendation-card {
+    background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 16px;
+    padding: 1.5rem;
+    transition: all 0.3s ease;
+}
+
+.recommendation-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+}
+
+.recommendation-card.weight {
+    border-left: 4px solid #10b981;
+}
+
+.recommendation-card.height {
+    border-left: 4px solid #3b82f6;
+}
+
+.recommendation-card.overall {
+    border-left: 4px solid #8b5cf6;
+}
+
+.recommendation-card.nutrition {
+    border-left: 4px solid #f59e0b;
+}
+
+.rec-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.rec-header i {
+    font-size: 1.2rem;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+}
+
+.recommendation-card.weight .rec-header i {
+    background: linear-gradient(135deg, #10b981, #059669);
+}
+
+.recommendation-card.height .rec-header i {
+    background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+}
+
+.recommendation-card.overall .rec-header i {
+    background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+}
+
+.recommendation-card.nutrition .rec-header i {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+}
+
+.rec-header h4 {
+    color: #1a202c;
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin: 0;
+}
+
+.rec-content {
+    color: #4b5563;
+    line-height: 1.6;
+}
+
+.loading-spinner {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #64748b;
+    font-size: 0.9rem;
+}
+
+.loading-spinner i {
+    color: #667eea;
+}
+
+.recommendation-list {
+    list-style: none;
+    padding: 0;
+}
+
+.recommendation-list li {
+    background: white;
+    border-radius: 8px;
+    padding: 0.75rem;
+    margin-bottom: 0.5rem;
+    border-left: 3px solid #667eea;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+}
+
+.recommendation-list li i {
+    color: #667eea;
+    font-size: 0.8rem;
+    margin-top: 0.2rem;
+    flex-shrink: 0;
+}
+
+.no-data-state {
+    background: white;
+    border-radius: 20px;
+    padding: 4rem 2rem;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+}
+
+.no-data-state i {
+    font-size: 4rem;
+    color: #667eea;
+    margin-bottom: 1rem;
+    opacity: 0.7;
+}
+
+.no-data-state h3 {
+    color: #1a202c;
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+}
+
+.no-data-state p {
+    color: #64748b;
+    margin-bottom: 2rem;
+    font-size: 1.1rem;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 12px;
+    text-decoration: none;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.3s ease;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+}
+
+/* Detailed Recommendations Styles */
+.detailed-recommendations {
+    margin-top: 1rem;
+}
+
+.recommendations-container {
+    max-height: 800px;
+    overflow-y: auto;
+    padding-right: 0.5rem;
+}
+
+.recommendations-container::-webkit-scrollbar {
+    width: 6px;
+}
+
+.recommendations-container::-webkit-scrollbar-track {
+    background: #f1f5f9;
+    border-radius: 3px;
+}
+
+.recommendations-container::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 3px;
+}
+
+.recommendations-container::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+
+.recommendation-card.expanded .recommendation-content {
+    display: block;
+}
+
+.priority-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.recommendation-header:hover {
+    background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%);
+}
+
+.recommendation-content {
+    animation: slideDown 0.3s ease-out;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="growth-analytics">
+    <div class="analytics-header">
+        <div>
+            <h1>AI-Powered Growth Analytics</h1>
+            <p>Intelligent growth analysis with machine learning predictions for {{ child.child_name }}</p>
+        </div>
+        <div class="ai-powered">
+            <i class="fas fa-brain"></i> AI Powered
+        </div>
+    </div>
+
+    <!-- AI Status -->
+    <div class="ai-status" id="aiStatus">
+        <i class="fas fa-robot"></i>
+        <span id="aiStatusText">Initializing AI analysis...</span>
+    </div>
+
+    {% if has_growth_data %}
+        <!-- Weight Chart -->
+        <div class="chart-section">
+            <h3 class="chart-title">
+                <i class="fas fa-weight"></i> Weight Growth Chart
+            </h3>
+            <div class="chart-container">
+                <canvas id="weightChart" width="400" height="200"></canvas>
+            </div>
+            <div class="chart-legend">
+                <div class="legend-item">
+                    <div class="legend-color legend-child"></div>
+                    <span class="legend-label">Child's Data</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color legend-ai"></div>
+                    <span class="legend-label">AI Predictions</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color legend-who"></div>
+                    <span class="legend-label">WHO Median</span>
+                </div>
+            </div>
+            <div class="chart-insights">
+                <div class="insight-card">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Weight progression compared to WHO standards</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Height Chart -->
+        <div class="chart-section">
+            <h3 class="chart-title">
+                <i class="fas fa-ruler-vertical"></i> Height Growth Chart
+            </h3>
+            <div class="chart-container">
+                <canvas id="heightChart" width="400" height="200"></canvas>
+            </div>
+            <div class="chart-legend">
+                <div class="legend-item">
+                    <div class="legend-color legend-child"></div>
+                    <span class="legend-label">Child's Data</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color legend-ai"></div>
+                    <span class="legend-label">AI Predictions</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color legend-who"></div>
+                    <span class="legend-label">WHO Median</span>
+                </div>
+            </div>
+            <div class="chart-insights">
+                <div class="insight-card">
+                    <i class="fas fa-chart-area"></i>
+                    <span>Height progression compared to WHO standards</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- BMI Chart -->
+        <div class="chart-section">
+            <h3 class="chart-title">
+                <i class="fas fa-calculator"></i> BMI Growth Chart
+            </h3>
+            <div class="chart-container">
+                <canvas id="bmiChart" width="400" height="200"></canvas>
+            </div>
+            <div class="chart-legend">
+                <div class="legend-item">
+                    <div class="legend-color legend-child"></div>
+                    <span class="legend-label">Child's Data</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color legend-ai"></div>
+                    <span class="legend-label">AI Predictions</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color legend-who"></div>
+                    <span class="legend-label">WHO Median</span>
+                </div>
+            </div>
+            <div class="chart-insights">
+                <div class="insight-card">
+                    <i class="fas fa-heartbeat"></i>
+                    <span>BMI progression compared to WHO standards</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Recommendations Section -->
+        <div class="ai-recommendations">
+            <h3 class="section-title">
+                <i class="fas fa-robot ai-icon"></i>
+                AI-Powered Recommendations
+                <span style="font-size: 0.9rem; color: #64748b; font-weight: normal; margin-left: 0.5rem;">
+                    (Click to expand details)
+                </span>
+            </h3>
+            
+            <div class="recommendations-grid">
+                <!-- Weight Analysis -->
+                <div class="recommendation-card weight">
+                    <div class="rec-header">
+                        <i class="fas fa-weight"></i>
+                        <h4>Weight Analysis</h4>
+                    </div>
+                    <div class="rec-content" id="weightRecommendations">
+                        <div class="loading-spinner">
+                            <i class="fas fa-spinner fa-spin"></i>
+                            <span>Analyzing weight patterns...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Height Analysis -->
+                <div class="recommendation-card height">
+                    <div class="rec-header">
+                        <i class="fas fa-ruler-vertical"></i>
+                        <h4>Height Analysis</h4>
+                    </div>
+                    <div class="rec-content" id="heightRecommendations">
+                        <div class="loading-spinner">
+                            <i class="fas fa-spinner fa-spin"></i>
+                            <span>Analyzing height patterns...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Overall Assessment -->
+                <div class="recommendation-card overall">
+                    <div class="rec-header">
+                        <i class="fas fa-chart-line"></i>
+                        <h4>Overall Assessment</h4>
+                    </div>
+                    <div class="rec-content" id="overallRecommendations">
+                        <div class="loading-spinner">
+                            <i class="fas fa-spinner fa-spin"></i>
+                            <span>Generating comprehensive analysis...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detailed Recommendations -->
+                <div class="recommendation-card nutrition detailed-recommendations" style="grid-column: 1 / -1;">
+                    <div class="rec-header">
+                        <i class="fas fa-clipboard-list"></i>
+                        <h4>Detailed Action Plan</h4>
+                        <span class="priority-indicator" style="font-size: 0.85rem; color: #64748b;">
+                            High priority items expanded automatically
+                        </span>
+                    </div>
+                    <div class="rec-content" id="nutritionRecommendations">
+                        <div class="loading-spinner">
+                            <i class="fas fa-spinner fa-spin"></i>
+                            <span>Generating personalized recommendations...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    {% else %}
+        <div class="no-data-state">
+            <i class="fas fa-chart-line"></i>
+            <h3>No Growth Data Available</h3>
+            <p>Add growth records to see AI-powered analysis and predictions</p>
+            <a href="{% url 'growth_add' child.id %}" class="btn-primary">
+                <i class="fas fa-plus"></i> Add Growth Record
+            </a>
+        </div>
+    {% endif %}
+</div>
+
+{{ growth_records|json_script:"growth-records-data" }}
+{{ ai_chart_data|json_script:"ai-chart-data" }}
+{{ ai_analysis|json_script:"ai-analysis-data" }}
+{{ ai_recommendations|json_script:"ai-recommendations-data" }}
+
+<!-- Hidden element to pass birth date to JavaScript -->
+<div style="display: none;" data-birth-date="{{ child.dob|date:'Y-m-d' }}"></div>
+
+<script defer src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script defer src="{% static 'js/ai_growth_charts.js' %}"></script>
+{% endblock %}

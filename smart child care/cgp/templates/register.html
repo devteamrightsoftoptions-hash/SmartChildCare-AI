@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Register - Mom Mate</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
+
+    body {
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(120deg, #fbc2eb 0%, #a6c1ee 100%);
+      overflow: hidden;
+    }
+
+    /* Floating background shapes */
+    .circle {
+      position: absolute;
+      border-radius: 50%;
+      opacity: 0.25;
+      animation: float 6s ease-in-out infinite;
+    }
+    .circle1 { width: 180px; height: 180px; background: #fff; top: 10%; left: 8%; animation-delay: 0s; }
+    .circle2 { width: 220px; height: 220px; background: #fff; bottom: 15%; right: 12%; animation-delay: 2s; }
+    @keyframes float { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-25px);} }
+
+    .form-container {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 420px;
+      background: rgba(255, 255, 255, 0.9);
+      padding: 45px 35px;
+      border-radius: 18px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+      backdrop-filter: blur(10px);
+      text-align: center;
+      animation: fadeInUp 0.8s ease forwards;
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(40px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .logo {
+      font-size: 2.5rem;
+      color: #a76de9;
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      font-weight: 700;
+      color: #4b2c7a;
+      font-size: 1.9rem;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: #666;
+      font-size: 0.95rem;
+      margin-bottom: 25px;
+    }
+
+    .input-group {
+      position: relative;
+      margin-bottom: 25px;
+      text-align: left;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px 42px 14px 14px;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      font-size: 1rem;
+      background: transparent;
+      outline: none;
+      transition: border 0.3s, box-shadow 0.3s;
+    }
+
+    input:focus {
+      border-color: #a76de9;
+      box-shadow: 0 0 8px rgba(167, 109, 233, 0.4);
+    }
+
+    label {
+      position: absolute;
+      top: 50%;
+      left: 14px;
+      transform: translateY(-50%);
+      background: #fff;
+      padding: 0 5px;
+      color: #888;
+      font-size: 0.95rem;
+      pointer-events: none;
+      transition: 0.3s ease all;
+    }
+
+    input:focus + label,
+    input:not(:placeholder-shown) + label {
+      top: -10px;
+      left: 10px;
+      font-size: 0.8rem;
+      color: #a76de9;
+    }
+
+    .input-group i {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #aaa;
+      font-size: 1.1rem;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #a76de9, #f497f7);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 15px rgba(167, 109, 233, 0.3);
+    }
+
+    p {
+      margin-top: 18px;
+      color: #555;
+      font-size: 0.9rem;
+    }
+
+    p a {
+      color: #a76de9;
+      font-weight: 600;
+      text-decoration: none;
+      transition: 0.3s;
+    }
+
+    p a:hover { text-decoration: underline; }
+
+    .error {
+      color: red;
+      font-size: 0.85rem;
+      margin-top: 5px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background shapes -->
+  <div class="circle circle1"></div>
+  <div class="circle circle2"></div>
+
+  <div class="form-container">
+    <div class="logo"><i class="fas fa-baby"></i></div>
+    <h2>Join Mom Mate</h2>
+    <p class="subtitle">Create your account to start nurturing with care 💕</p>
+
+    <form id="registerForm" method="POST" novalidate>
+      <div class="input-group">
+        <input type="text" id="name" name="name" placeholder=" " required>
+        <label for="name">Full Name</label>
+        <i class="fa fa-user"></i>
+        <div class="error" id="nameError">Name must start with a capital letter and contain only letters and spaces.</div>
+      </div>
+
+      <div class="input-group">
+        <input type="email" id="email" name="email" placeholder=" " required>
+        <label for="email">Email</label>
+        <i class="fa fa-envelope"></i>
+        <div class="error" id="emailError">Please enter a valid email.</div>
+      </div>
+
+      <div class="input-group">
+        <input type="password" id="password" name="password" placeholder=" " required minlength="6">
+        <label for="password">Password</label>
+        <i class="fa fa-lock"></i>
+        <div class="error" id="passwordError">Password must be at least 6 characters.</div>
+      </div>
+
+      <button type="submit">Register</button>
+    </form>
+
+    <p>Already have an account? <a href="{{ url_for('login') }}">Login</a></p>
+  </div>
+
+  <script>
+    const form = document.getElementById('registerForm');
+    const nameInput = document.getElementById('name');
+    const emailInput = document.getElementById('email');
+    const passwordInput = document.getElementById('password');
+    const nameError = document.getElementById('nameError');
+    const emailError = document.getElementById('emailError');
+    const passwordError = document.getElementById('passwordError');
+
+    nameInput.addEventListener('input', () => {
+      nameInput.value = nameInput.value
+        .split(' ')
+        .filter(word => word.length > 0)
+        .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(' ');
+    });
+
+    form.addEventListener('submit', function(e) {
+      let valid = true;
+      const namePattern = /^[A-Z][a-zA-Z]*(\s[A-Z][a-zA-Z]*)*$/;
+      if (!nameInput.value.trim() || !namePattern.test(nameInput.value.trim())) {
+        nameError.style.display = 'block'; valid = false;
+      } else nameError.style.display = 'none';
+
+      const emailPattern = /^\S+@\S+\.\S+$/;
+      if (!emailInput.value || !emailPattern.test(emailInput.value)) {
+        emailError.style.display = 'block'; valid = false;
+      } else emailError.style.display = 'none';
+
+      if (!passwordInput.value || passwordInput.value.length < 6) {
+        passwordError.style.display = 'block'; valid = false;
+      } else passwordError.style.display = 'none';
+
+      if (!valid) e.preventDefault();
+    });
+  </script>
+</body>
+</html>

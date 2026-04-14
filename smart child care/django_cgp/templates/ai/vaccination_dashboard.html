@@ -1,0 +1,477 @@
+{% extends 'base.html' %}
+
+{% block title %}AI Vaccination Dashboard - {{ child.child_name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+body {
+    font-family: 'Inter', sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.ai-dashboard {
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.ai-header {
+    background: white;
+    padding: 2rem;
+    border-radius: 20px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+    margin-bottom: 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.ai-badge {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+}
+
+.risk-card {
+    background: white;
+    border-radius: 20px;
+    padding: 2rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    margin-bottom: 2rem;
+    border-left: 5px solid #dc3545;
+}
+
+.risk-score {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    margin-bottom: 1.5rem;
+}
+
+.score-circle {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    font-weight: bold;
+    color: white;
+    position: relative;
+    overflow: hidden;
+}
+
+.score-circle::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: conic-gradient(from 0deg, #dc3545, #ffc107, #28a745);
+    animation: rotate 3s linear infinite;
+}
+
+.score-circle span {
+    background: white;
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #333;
+    z-index: 1;
+}
+
+@keyframes rotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.risk-level {
+    padding: 8px 16px;
+    border-radius: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.9rem;
+}
+
+.risk-very-high { background: #dc3545; color: white; }
+.risk-high { background: #fd7e14; color: white; }
+.risk-medium { background: #ffc107; color: #333; }
+.risk-low { background: #28a745; color: white; }
+.risk-very-low { background: #17a2b8; color: white; }
+
+.personalized-schedule {
+    background: white;
+    border-radius: 20px;
+    padding: 2rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    margin-bottom: 2rem;
+}
+
+.schedule-item {
+    background: #f8f9fa;
+    border-radius: 15px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    border-left: 4px solid #667eea;
+    transition: all 0.3s ease;
+}
+
+.schedule-item:hover {
+    transform: translateX(5px);
+    box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+}
+
+.schedule-item.high-priority {
+    border-left-color: #dc3545;
+    background: #fff5f5;
+}
+
+.schedule-item.medium-priority {
+    border-left-color: #ffc107;
+    background: #fffbf0;
+}
+
+.vaccine-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.vaccine-name {
+    font-weight: 600;
+    color: #333;
+    font-size: 1.1rem;
+}
+
+.vaccine-date {
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.reminder-strategy {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-top: 1rem;
+}
+
+.strategy-badge {
+    background: #e9ecef;
+    padding: 4px 8px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    color: #495057;
+}
+
+.ai-predictions {
+    background: white;
+    border-radius: 20px;
+    padding: 2rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    margin-bottom: 2rem;
+}
+
+.prediction-item {
+    background: #f8f9fa;
+    border-radius: 10px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.prediction-probability {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 4px 12px;
+    border-radius: 15px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.recommendations {
+    background: white;
+    border-radius: 20px;
+    padding: 2rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+}
+
+.recommendation-item {
+    background: #e7f3ff;
+    border-left: 4px solid #667eea;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    border-radius: 8px;
+}
+
+.recommendation-item.urgent {
+    background: #fff5f5;
+    border-left-color: #dc3545;
+}
+
+.recommendation-item.moderate {
+    background: #fffbf0;
+    border-left-color: #ffc107;
+}
+
+.ai-section-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.ai-icon {
+    color: #667eea;
+    font-size: 1.2rem;
+}
+
+.vaccination-status-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+    margin-bottom: 2rem;
+}
+
+.status-card {
+    background: white;
+    border-radius: 15px;
+    padding: 1.5rem;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    text-align: center;
+}
+
+.status-number {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #667eea;
+    margin-bottom: 0.5rem;
+}
+
+.status-label {
+    color: #666;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.overdue-count { color: #dc3545; }
+.upcoming-count { color: #ffc107; }
+.completed-count { color: #28a745; }
+
+@media (max-width: 768px) {
+    .ai-dashboard {
+        padding: 1rem;
+    }
+    
+    .ai-header {
+        flex-direction: column;
+        text-align: center;
+        gap: 1rem;
+    }
+    
+    .risk-score {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .vaccination-status-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .vaccine-info {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+    
+    .reminder-strategy {
+        justify-content: flex-start;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ai-dashboard">
+    <div class="ai-header">
+        <div>
+            <h1>AI Vaccination Dashboard</h1>
+            <p>Smart vaccination risk prediction and personalized scheduling for {{ child.child_name }}</p>
+        </div>
+        <div class="ai-badge">
+            <i class="fas fa-robot"></i> AI Powered
+        </div>
+    </div>
+
+    <!-- Vaccination Status Overview -->
+    <div class="vaccination-status-grid">
+        <div class="status-card">
+            <div class="status-number overdue-count">{{ overdue_vaccinations.count }}</div>
+            <div class="status-label">Overdue Vaccinations</div>
+        </div>
+        <div class="status-card">
+            <div class="status-number upcoming-count">{{ upcoming_vaccinations.count }}</div>
+            <div class="status-label">Upcoming Vaccinations</div>
+        </div>
+        <div class="status-card">
+            <div class="status-number completed-count">{{ vaccinations.filter(administered=True).count }}</div>
+            <div class="status-label">Completed Vaccinations</div>
+        </div>
+    </div>
+
+    <!-- Risk Assessment -->
+    <div class="risk-card">
+        <h2 class="ai-section-title">
+            <i class="fas fa-exclamation-triangle ai-icon"></i>
+            AI Risk Assessment
+        </h2>
+        
+        <div class="risk-score">
+            <div class="score-circle">
+                <span>{{ risk_prediction.risk_score|floatformat:2 }}</span>
+            </div>
+            <div>
+                <div class="risk-level risk-{{ risk_prediction.risk_level }}">
+                    {{ risk_prediction.risk_level|title }} Risk
+                </div>
+                <p style="margin-top: 0.5rem; color: #666;">
+                    Overall vaccination compliance risk score
+                </p>
+            </div>
+        </div>
+
+        <!-- Risk Factors -->
+        <div style="margin-bottom: 2rem;">
+            <h3 style="margin-bottom: 1rem; color: #333;">Risk Factors Analysis</h3>
+            {% for factor, score in risk_prediction.risk_factors.items %}
+            <div style="margin-bottom: 1rem;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                    <span style="font-weight: 500;">{{ factor|title }}</span>
+                    <span style="color: #666;">{{ score|floatformat:2 }}</span>
+                </div>
+                <div style="background: #e9ecef; height: 8px; border-radius: 4px; overflow: hidden;">
+                    <div style="background: linear-gradient(90deg, #28a745, #ffc107, #dc3545); height: 100%; width: {{ score|mul:100 }}%; transition: width 1s ease;"></div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- AI Predictions -->
+        <div>
+            <h3 style="margin-bottom: 1rem; color: #333;">AI Predictions</h3>
+            {% for prediction in risk_prediction.predictions %}
+            <div class="prediction-item">
+                <div>
+                    <strong>{{ prediction.type|title }}</strong>
+                    <p style="margin: 0.5rem 0; color: #666; font-size: 0.9rem;">{{ prediction.message }}</p>
+                </div>
+                <div class="prediction-probability">
+                    {{ prediction.probability|floatformat:1 }}% Risk
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Personalized Schedule -->
+    <div class="personalized-schedule">
+        <h2 class="ai-section-title">
+            <i class="fas fa-calendar-alt ai-icon"></i>
+            AI Personalized Vaccination Schedule
+        </h2>
+        
+        {% for schedule_item in personalized_schedule.schedule %}
+        <div class="schedule-item {{ schedule_item.priority }}-priority">
+            <div class="vaccine-info">
+                <div class="vaccine-name">{{ schedule_item.vaccine.name }}</div>
+                <div class="vaccine-date">{{ schedule_item.adjusted_date|date:"M d, Y" }}</div>
+            </div>
+            
+            <div style="margin-bottom: 1rem;">
+                <strong>Priority:</strong> {{ schedule_item.priority|title }}
+                {% if schedule_item.personalization_notes %}
+                <br><small style="color: #666;">
+                    {{ schedule_item.personalization_notes|join:", " }}
+                </small>
+                {% endif %}
+            </div>
+            
+            <div class="reminder-strategy">
+                <span class="strategy-badge">
+                    <i class="fas fa-bell"></i> {{ schedule_item.reminder_strategy.frequency|title }}
+                </span>
+                <span class="strategy-badge">
+                    <i class="fas fa-envelope"></i> {{ schedule_item.reminder_strategy.channels|join:", "|title }}
+                </span>
+                <span class="strategy-badge">
+                    <i class="fas fa-clock"></i> {{ schedule_item.reminder_strategy.advance_days }} days advance
+                </span>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Personalization Factors -->
+    {% if personalized_schedule.personalization_factors %}
+    <div class="ai-predictions">
+        <h2 class="ai-section-title">
+            <i class="fas fa-brain ai-icon"></i>
+            AI Personalization Factors
+        </h2>
+        
+        {% for factor in personalized_schedule.personalization_factors %}
+        <div class="prediction-item">
+            <div>{{ factor }}</div>
+            <div class="prediction-probability">
+                <i class="fas fa-info-circle"></i>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Recommendations -->
+    <div class="recommendations">
+        <h2 class="ai-section-title">
+            <i class="fas fa-lightbulb ai-icon"></i>
+            AI Recommendations
+        </h2>
+        
+        {% for recommendation in risk_prediction.recommendations %}
+        <div class="recommendation-item {% if 'immediate' in recommendation %}urgent{% elif 'monitor' in recommendation %}moderate{% endif %}">
+            <i class="fas fa-check-circle" style="color: #667eea; margin-right: 0.5rem;"></i>
+            {{ recommendation }}
+        </div>
+        {% endfor %}
+        
+        {% for action in personalized_schedule.next_actions %}
+        <div class="recommendation-item">
+            <i class="fas fa-arrow-right" style="color: #28a745; margin-right: 0.5rem;"></i>
+            <strong>{{ action.action }}</strong>
+            <br><small style="color: #666;">Target: {{ action.target_date|date:"M d, Y" }} | Priority: {{ action.priority|title }}</small>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

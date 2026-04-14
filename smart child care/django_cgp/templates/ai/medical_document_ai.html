@@ -1,0 +1,937 @@
+{% extends 'base.html' %}
+
+{% block title %}AI Medical Document Analysis - {{ child.child_name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+body {
+    font-family: 'Inter', sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.medical-ai {
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.ai-header {
+    background: white;
+    padding: 2rem;
+    border-radius: 20px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+    margin-bottom: 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.ai-badge {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+}
+
+.document-upload-section {
+    background: white;
+    border-radius: 20px;
+    padding: 2rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    margin-bottom: 2rem;
+}
+
+.upload-area {
+    border: 3px dashed #dee2e6;
+    border-radius: 15px;
+    padding: 3rem;
+    text-align: center;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    background: #f8f9fa;
+}
+
+.upload-area:hover {
+    border-color: #667eea;
+    background: #f0f4ff;
+}
+
+.upload-area.dragover {
+    border-color: #667eea;
+    background: #e7f3ff;
+}
+
+.upload-icon {
+    font-size: 3rem;
+    color: #667eea;
+    margin-bottom: 1rem;
+}
+
+.upload-text {
+    color: #333;
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+}
+
+.upload-subtext {
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.file-input {
+    display: none;
+}
+
+.upload-form {
+    margin-top: 2rem;
+}
+
+.text-input-area {
+    margin-bottom: 2rem;
+}
+
+.text-input {
+    width: 100%;
+    min-height: 200px;
+    padding: 1rem;
+    border: 2px solid #e9ecef;
+    border-radius: 10px;
+    font-family: 'Inter', sans-serif;
+    font-size: 1rem;
+    resize: vertical;
+    transition: all 0.3s ease;
+}
+
+.text-input:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.document-type-selector {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+}
+
+.type-option {
+    flex: 1;
+    min-width: 150px;
+    padding: 1rem;
+    border: 2px solid #e9ecef;
+    border-radius: 10px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: white;
+}
+
+.type-option:hover {
+    border-color: #667eea;
+    background: #f0f4ff;
+}
+
+.type-option.selected {
+    border-color: #667eea;
+    background: #667eea;
+    color: white;
+}
+
+.type-icon {
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+}
+
+.type-name {
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+}
+
+.type-description {
+    font-size: 0.8rem;
+    opacity: 0.8;
+}
+
+.analyze-btn {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    padding: 1rem 2rem;
+    border-radius: 10px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 auto;
+}
+
+.analyze-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+}
+
+.analyze-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.analysis-results {
+    background: white;
+    border-radius: 20px;
+    padding: 2rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    margin-bottom: 2rem;
+}
+
+.confidence-score {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    padding: 1rem;
+    background: #f8f9fa;
+    border-radius: 10px;
+}
+
+.confidence-bar {
+    flex: 1;
+    height: 20px;
+    background: #e9ecef;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.confidence-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #28a745, #ffc107, #dc3545);
+    transition: width 1s ease;
+}
+
+.confidence-text {
+    font-weight: 600;
+    color: #333;
+    min-width: 60px;
+    text-align: right;
+}
+
+.extracted-info {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+    margin-bottom: 2rem;
+}
+
+.info-section {
+    background: #f8f9fa;
+    border-radius: 15px;
+    padding: 1.5rem;
+    border-left: 4px solid #667eea;
+}
+
+.info-section.medicines {
+    border-left-color: #28a745;
+}
+
+.info-section.diagnoses {
+    border-left-color: #dc3545;
+}
+
+.info-section.symptoms {
+    border-left-color: #ffc107;
+}
+
+.info-section.warnings {
+    border-left-color: #fd7e14;
+}
+
+.section-title {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.section-icon {
+    font-size: 1rem;
+}
+
+.medicine-item, .diagnosis-item, .symptom-item, .warning-item {
+    background: white;
+    padding: 1rem;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+}
+
+.item-details {
+    flex: 1;
+}
+
+.item-name {
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 0.25rem;
+}
+
+.item-info {
+    font-size: 0.9rem;
+    color: #666;
+    margin-bottom: 0.25rem;
+}
+
+.confidence-badge {
+    background: #e9ecef;
+    padding: 4px 8px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #495057;
+    min-width: 60px;
+    text-align: center;
+}
+
+.confidence-high {
+    background: #d4edda;
+    color: #155724;
+}
+
+.confidence-medium {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.confidence-low {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.document-summary {
+    background: white;
+    border-radius: 20px;
+    padding: 2rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    margin-bottom: 2rem;
+}
+
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+}
+
+.summary-card {
+    background: #f8f9fa;
+    padding: 1.5rem;
+    border-radius: 10px;
+    text-align: center;
+}
+
+.summary-number {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #667eea;
+    margin-bottom: 0.5rem;
+}
+
+.summary-label {
+    color: #666;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.key-findings {
+    background: #e7f3ff;
+    border-left: 4px solid #667eea;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    border-radius: 8px;
+}
+
+.finding-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.finding-item:last-child {
+    margin-bottom: 0;
+}
+
+.medical-reports-list {
+    background: white;
+    border-radius: 20px;
+    padding: 2rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+}
+
+.report-item {
+    background: #f8f9fa;
+    border-radius: 10px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: all 0.3s ease;
+}
+
+.report-item:hover {
+    transform: translateX(5px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+.report-info {
+    flex: 1;
+}
+
+.report-title {
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 0.25rem;
+}
+
+.report-date {
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.report-type {
+    background: #667eea;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.loading-spinner {
+    display: none;
+    text-align: center;
+    padding: 2rem;
+}
+
+.spinner {
+    border: 4px solid #f3f3f3;
+    border-top: 4px solid #667eea;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 1rem;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.error-message {
+    background: #f8d7da;
+    color: #721c24;
+    padding: 1rem;
+    border-radius: 10px;
+    margin-bottom: 1rem;
+    border-left: 4px solid #dc3545;
+}
+
+.success-message {
+    background: #d4edda;
+    color: #155724;
+    padding: 1rem;
+    border-radius: 10px;
+    margin-bottom: 1rem;
+    border-left: 4px solid #28a745;
+}
+
+@media (max-width: 768px) {
+    .medical-ai {
+        padding: 1rem;
+    }
+    
+    .ai-header {
+        flex-direction: column;
+        text-align: center;
+        gap: 1rem;
+    }
+    
+    .document-type-selector {
+        flex-direction: column;
+    }
+    
+    .extracted-info {
+        grid-template-columns: 1fr;
+    }
+    
+    .summary-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .report-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="medical-ai">
+    <div class="ai-header">
+        <div>
+            <h1>AI Medical Document Analysis</h1>
+            <p>Advanced NLP-powered medical document analysis for {{ child.child_name }}</p>
+        </div>
+        <div class="ai-badge">
+            <i class="fas fa-brain"></i> AI NLP
+        </div>
+    </div>
+
+    <!-- Document Upload Section -->
+    <div class="document-upload-section">
+        <h2 class="section-title">
+            <i class="fas fa-upload section-icon"></i>
+            Upload Medical Document
+        </h2>
+        
+        <div class="upload-area" id="uploadArea">
+            <i class="fas fa-file-medical upload-icon"></i>
+            <div class="upload-text">Drop medical document here</div>
+            <div class="upload-subtext">or click to browse (PDF, Image, Text files)</div>
+            <input type="file" id="fileInput" class="file-input" accept=".pdf,.jpg,.jpeg,.png,.txt,.doc,.docx">
+        </div>
+        
+        <form id="analysisForm" class="upload-form">
+            <div class="text-input-area">
+                <label for="documentText" style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: #333;">
+                    Or paste medical document text:
+                </label>
+                <textarea id="documentText" class="text-input" placeholder="Paste prescription, medical report, or any medical document text here..."></textarea>
+            </div>
+            
+            <div class="document-type-selector">
+                <div class="type-option" data-type="prescription">
+                    <i class="fas fa-prescription-bottle type-icon"></i>
+                    <div class="type-name">Prescription</div>
+                    <div class="type-description">Medicines & Dosages</div>
+                </div>
+                <div class="type-option" data-type="medical_report">
+                    <i class="fas fa-file-medical type-icon"></i>
+                    <div class="type-name">Medical Report</div>
+                    <div class="type-description">Diagnosis & Findings</div>
+                </div>
+                <div class="type-option" data-type="lab_report">
+                    <i class="fas fa-vial type-icon"></i>
+                    <div class="type-name">Lab Report</div>
+                    <div class="type-description">Test Results</div>
+                </div>
+                <div class="type-option" data-type="general">
+                    <i class="fas fa-file-alt type-icon"></i>
+                    <div class="type-name">General</div>
+                    <div class="type-description">Auto-detect</div>
+                </div>
+            </div>
+            
+            <button type="submit" class="analyze-btn" id="analyzeBtn">
+                <i class="fas fa-microscope"></i>
+                Analyze Document
+            </button>
+        </form>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div class="loading-spinner" id="loadingSpinner">
+        <div class="spinner"></div>
+        <p>AI analyzing medical document...</p>
+    </div>
+
+    <!-- Analysis Results -->
+    <div id="analysisResults" style="display: none;">
+        <!-- Results will be populated here -->
+    </div>
+
+    <!-- Document Summary -->
+    <div id="documentSummary" style="display: none;">
+        <!-- Summary will be populated here -->
+    </div>
+
+    <!-- Existing Medical Reports -->
+    <div class="medical-reports-list">
+        <h2 class="section-title">
+            <i class="fas fa-history section-icon"></i>
+            Previous Medical Reports
+        </h2>
+        
+        {% if medical_reports %}
+            {% for report in medical_reports %}
+            <div class="report-item">
+                <div class="report-info">
+                    <div class="report-title">{{ report.title|default:"Medical Report" }}</div>
+                    <div class="report-date">{{ report.report_date|date:"M d, Y" }}</div>
+                </div>
+                <div class="report-type">{{ report.report_type|title }}</div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div style="text-align: center; padding: 2rem; color: #666;">
+                <i class="fas fa-file-medical" style="font-size: 2rem; margin-bottom: 1rem; color: #667eea;"></i>
+                <p>No medical reports found</p>
+                <p style="font-size: 0.9rem;">Upload and analyze medical documents to get started</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const uploadArea = document.getElementById('uploadArea');
+    const fileInput = document.getElementById('fileInput');
+    const analysisForm = document.getElementById('analysisForm');
+    const analyzeBtn = document.getElementById('analyzeBtn');
+    const loadingSpinner = document.getElementById('loadingSpinner');
+    const analysisResults = document.getElementById('analysisResults');
+    const documentSummary = document.getElementById('documentSummary');
+    
+    // Document type selection
+    const typeOptions = document.querySelectorAll('.type-option');
+    let selectedType = 'general';
+    
+    typeOptions.forEach(option => {
+        option.addEventListener('click', function() {
+            typeOptions.forEach(opt => opt.classList.remove('selected'));
+            this.classList.add('selected');
+            selectedType = this.dataset.type;
+        });
+    });
+    
+    // Set default selection
+    document.querySelector('.type-option[data-type="general"]').classList.add('selected');
+    
+    // File upload handling
+    uploadArea.addEventListener('click', () => fileInput.click());
+    
+    uploadArea.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        uploadArea.classList.add('dragover');
+    });
+    
+    uploadArea.addEventListener('dragleave', () => {
+        uploadArea.classList.remove('dragover');
+    });
+    
+    uploadArea.addEventListener('drop', (e) => {
+        e.preventDefault();
+        uploadArea.classList.remove('dragover');
+        
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+            handleFileUpload(files[0]);
+        }
+    });
+    
+    fileInput.addEventListener('change', (e) => {
+        if (e.target.files.length > 0) {
+            handleFileUpload(e.target.files[0]);
+        }
+    });
+    
+    function handleFileUpload(file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            document.getElementById('documentText').value = e.target.result;
+        };
+        reader.readAsText(file);
+    }
+    
+    // Form submission
+    analysisForm.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const documentText = document.getElementById('documentText').value.trim();
+        
+        if (!documentText) {
+            showMessage('Please enter medical document text or upload a file', 'error');
+            return;
+        }
+        
+        // Show loading
+        loadingSpinner.style.display = 'block';
+        analysisResults.style.display = 'none';
+        documentSummary.style.display = 'none';
+        analyzeBtn.disabled = true;
+        
+        try {
+            // Analyze document
+            const analysisResponse = await fetch('/api/analyze-document/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: JSON.stringify({
+                    document_text: documentText,
+                    document_type: selectedType
+                })
+            });
+            
+            const analysisData = await analysisResponse.json();
+            
+            if (analysisData.status === 'success') {
+                displayAnalysisResults(analysisData.analysis, analysisData.summary);
+            } else {
+                showMessage('Error analyzing document: ' + analysisData.message, 'error');
+            }
+            
+        } catch (error) {
+            showMessage('Error analyzing document: ' + error.message, 'error');
+        } finally {
+            loadingSpinner.style.display = 'none';
+            analyzeBtn.disabled = false;
+        }
+    });
+    
+    function displayAnalysisResults(analysis, summary) {
+        // Display detailed analysis
+        let resultsHTML = `
+            <div class="analysis-results">
+                <h2 class="section-title">
+                    <i class="fas fa-microscope section-icon"></i>
+                    AI Analysis Results
+                </h2>
+                
+                <div class="confidence-score">
+                    <span>Confidence Score:</span>
+                    <div class="confidence-bar">
+                        <div class="confidence-fill" style="width: ${analysis.confidence_score * 100}%"></div>
+                    </div>
+                    <span class="confidence-text">${(analysis.confidence_score * 100).toFixed(1)}%</span>
+                </div>
+                
+                <div class="extracted-info">
+        `;
+        
+        // Medicines
+        if (analysis.medicines && analysis.medicines.length > 0) {
+            resultsHTML += `
+                <div class="info-section medicines">
+                    <h3 class="section-title">
+                        <i class="fas fa-pills section-icon"></i>
+                        Medicines (${analysis.medicines.length})
+                    </h3>
+            `;
+            
+            analysis.medicines.forEach(medicine => {
+                const confidenceClass = medicine.confidence > 0.7 ? 'confidence-high' : 
+                                       medicine.confidence > 0.5 ? 'confidence-medium' : 'confidence-low';
+                
+                resultsHTML += `
+                    <div class="medicine-item">
+                        <div class="item-details">
+                            <div class="item-name">${medicine.name}</div>
+                            ${medicine.dosage ? `<div class="item-info">Dosage: ${medicine.dosage}</div>` : ''}
+                            ${medicine.frequency ? `<div class="item-info">Frequency: ${medicine.frequency}</div>` : ''}
+                            ${medicine.duration ? `<div class="item-info">Duration: ${medicine.duration}</div>` : ''}
+                        </div>
+                        <div class="confidence-badge ${confidenceClass}">
+                            ${(medicine.confidence * 100).toFixed(0)}%
+                        </div>
+                    </div>
+                `;
+            });
+            
+            resultsHTML += '</div>';
+        }
+        
+        // Diagnoses
+        if (analysis.diagnoses && analysis.diagnoses.length > 0) {
+            resultsHTML += `
+                <div class="info-section diagnoses">
+                    <h3 class="section-title">
+                        <i class="fas fa-stethoscope section-icon"></i>
+                        Diagnoses (${analysis.diagnoses.length})
+                    </h3>
+            `;
+            
+            analysis.diagnoses.forEach(diagnosis => {
+                const confidenceClass = diagnosis.confidence > 0.7 ? 'confidence-high' : 
+                                       diagnosis.confidence > 0.5 ? 'confidence-medium' : 'confidence-low';
+                
+                resultsHTML += `
+                    <div class="diagnosis-item">
+                        <div class="item-details">
+                            <div class="item-name">${diagnosis.text}</div>
+                            ${diagnosis.context ? `<div class="item-info">Context: ${diagnosis.context}</div>` : ''}
+                        </div>
+                        <div class="confidence-badge ${confidenceClass}">
+                            ${(diagnosis.confidence * 100).toFixed(0)}%
+                        </div>
+                    </div>
+                `;
+            });
+            
+            resultsHTML += '</div>';
+        }
+        
+        // Symptoms
+        if (analysis.symptoms && analysis.symptoms.length > 0) {
+            resultsHTML += `
+                <div class="info-section symptoms">
+                    <h3 class="section-title">
+                        <i class="fas fa-thermometer section-icon"></i>
+                        Symptoms (${analysis.symptoms.length})
+                    </h3>
+            `;
+            
+            analysis.symptoms.forEach(symptom => {
+                resultsHTML += `
+                    <div class="symptom-item">
+                        <div class="item-details">
+                            <div class="item-name">${symptom.text}</div>
+                            ${symptom.context ? `<div class="item-info">Context: ${symptom.context}</div>` : ''}
+                        </div>
+                        <div class="confidence-badge confidence-high">
+                            ${(symptom.confidence * 100).toFixed(0)}%
+                        </div>
+                    </div>
+                `;
+            });
+            
+            resultsHTML += '</div>';
+        }
+        
+        // Warnings
+        if (analysis.warnings && analysis.warnings.length > 0) {
+            resultsHTML += `
+                <div class="info-section warnings">
+                    <h3 class="section-title">
+                        <i class="fas fa-exclamation-triangle section-icon"></i>
+                        Warnings (${analysis.warnings.length})
+                    </h3>
+            `;
+            
+            analysis.warnings.forEach(warning => {
+                resultsHTML += `
+                    <div class="warning-item">
+                        <div class="item-details">
+                            <div class="item-name">${warning.type}</div>
+                            <div class="item-info">${warning.text}</div>
+                        </div>
+                        <div class="confidence-badge confidence-high">
+                            ${(warning.confidence * 100).toFixed(0)}%
+                        </div>
+                    </div>
+                `;
+            });
+            
+            resultsHTML += '</div>';
+        }
+        
+        resultsHTML += `
+                </div>
+            </div>
+        `;
+        
+        analysisResults.innerHTML = resultsHTML;
+        analysisResults.style.display = 'block';
+        
+        // Display summary
+        if (summary) {
+            let summaryHTML = `
+                <div class="document-summary">
+                    <h2 class="section-title">
+                        <i class="fas fa-file-alt section-icon"></i>
+                        Document Summary
+                    </h2>
+                    
+                    <div class="summary-grid">
+                        <div class="summary-card">
+                            <div class="summary-number">${summary.medicines ? summary.medicines.length : 0}</div>
+                            <div class="summary-label">Medicines</div>
+                        </div>
+                        <div class="summary-card">
+                            <div class="summary-number">${summary.diagnoses ? summary.diagnoses.length : 0}</div>
+                            <div class="summary-label">Diagnoses</div>
+                        </div>
+                        <div class="summary-card">
+                            <div class="summary-number">${summary.confidence ? (summary.confidence * 100).toFixed(1) : 0}%</div>
+                            <div class="summary-label">Confidence</div>
+                        </div>
+                        <div class="summary-card">
+                            <div class="summary-number">${summary.document_type|title}</div>
+                            <div class="summary-label">Document Type</div>
+                        </div>
+                    </div>
+                    
+                    ${summary.key_findings && summary.key_findings.length > 0 ? `
+                        <h3 style="margin-top: 2rem; margin-bottom: 1rem;">Key Findings</h3>
+                        ${summary.key_findings.map(finding => `
+                            <div class="key-findings">
+                                <div class="finding-item">
+                                    <i class="fas fa-check-circle"></i>
+                                    <span>${finding}</span>
+                                </div>
+                            </div>
+                        `).join('')}
+                    ` : ''}
+                </div>
+            `;
+            
+            documentSummary.innerHTML = summaryHTML;
+            documentSummary.style.display = 'block';
+        }
+    }
+    
+    function showMessage(message, type) {
+        // Create message element
+        const messageDiv = document.createElement('div');
+        messageDiv.className = type === 'error' ? 'error-message' : 'success-message';
+        messageDiv.textContent = message;
+        
+        // Insert after upload section
+        document.querySelector('.document-upload-section').after(messageDiv);
+        
+        // Remove after 5 seconds
+        setTimeout(() => {
+            messageDiv.remove();
+        }, 5000);
+    }
+    
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+});
+</script>
+{% endblock %}

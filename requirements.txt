@@ -1,0 +1,28 @@
+# Django Framework
+Django==4.2.16
+
+# Database
+mysqlclient==2.2.6
+
+# AI/ML Libraries
+numpy==2.2.3
+pandas==2.2.3
+scikit-learn==1.6.1
+
+# Web Framework
+gunicorn==23.0.0
+
+# Security
+django-cors-headers==4.6.0
+
+# Development
+python-decouple==3.8
+
+# Image Processing (for medical reports)
+Pillow==11.1.0
+
+# Date/Time utilities
+python-dateutil==2.9.0.post0
+
+# JSON handling
+simplejson==3.19.3

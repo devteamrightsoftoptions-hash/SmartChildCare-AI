@@ -1,0 +1,487 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Learning Center | Smart Child Care{% endblock %}
+
+{% block extra_css %}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+    :root {
+        --primary-green: #10b981;
+        --primary-dark: #059669;
+        --bg-green: #f0fdf4;
+        --text-dark: #1e293b;
+        --text-muted: #64748b;
+        --card-bg: #ffffff;
+        --accent-purple: #8b5cf6;
+    }
+
+    body {
+        font-family: 'Inter', sans-serif;
+        background-color: var(--bg-green) !important;
+        min-height: 100vh;
+        margin: 0;
+        padding: 0;
+        color: var(--text-dark);
+    }
+
+    /* Full Width Main Content Area */
+    .main-content {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 40px;
+        min-width: 0;
+        animation: fadeIn 0.8s ease-out;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .header-bar {
+        background: var(--card-bg);
+        padding: 32px;
+        border-radius: 24px;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+        margin-bottom: 40px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border: 1px solid #e2e8f0;
+    }
+
+    .welcome-section h1 {
+        margin: 0;
+        font-size: 2rem;
+        font-weight: 800;
+        color: var(--text-dark);
+        letter-spacing: -0.025em;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .welcome-section h1 i { color: var(--primary-green); }
+
+    .welcome-section p {
+        margin: 8px 0 0 0;
+        color: var(--text-muted);
+        font-size: 1.1rem;
+        font-weight: 500;
+    }
+
+
+
+    /* Search & Filter Area */
+    .filter-card {
+        background: var(--card-bg);
+        padding: 32px;
+        border-radius: 24px;
+        border: 1px solid #e2e8f0;
+        margin-bottom: 48px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    }
+
+    .filter-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)) auto;
+        gap: 24px;
+        align-items: flex-end;
+    }
+
+    .filter-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .filter-group label {
+        font-size: 0.8125rem;
+        font-weight: 800;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .filter-select, .search-input {
+        width: 100%;
+        padding: 14px 16px;
+        background: #f8fafc;
+        border: 2px solid #f1f5f9;
+        border-radius: 12px;
+        font-size: 0.95rem;
+        color: var(--text-dark);
+        outline: none;
+        transition: all 0.2s;
+        font-family: inherit;
+    }
+
+    .filter-select:focus, .search-input:focus {
+        border-color: var(--primary-green);
+        background: white;
+        box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1);
+    }
+
+    .btn-primary {
+        background: var(--primary-green);
+        color: white;
+        padding: 14px 28px;
+        border-radius: 12px;
+        text-decoration: none;
+        font-weight: 700;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.2);
+    }
+
+    .btn-primary:hover {
+        background: var(--primary-dark);
+        transform: translateY(-2px);
+        box-shadow: 0 10px 15px -3px rgba(16, 185, 129, 0.2);
+    }
+
+    .btn-secondary {
+        background: #f1f5f9;
+        color: var(--text-dark);
+        padding: 14px 24px;
+        border-radius: 12px;
+        text-decoration: none;
+        font-weight: 700;
+        transition: all 0.2s;
+        border: 1px solid #e2e8f0;
+    }
+
+    .btn-secondary:hover { background: #e2e8f0; }
+
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 32px;
+        padding-bottom: 12px;
+        border-bottom: 2px solid #f1f5f9;
+    }
+
+    .section-title {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: var(--text-dark);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .section-title i { color: var(--primary-green); }
+
+    /* Featured Cards */
+    .featured-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+        gap: 32px;
+        margin-bottom: 64px;
+    }
+
+    .featured-card {
+        background: linear-gradient(135deg, var(--primary-green), var(--primary-dark));
+        color: white;
+        padding: 40px;
+        border-radius: 28px;
+        position: relative;
+        overflow: hidden;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        min-height: 280px;
+        border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .featured-card:hover { transform: translateY(-8px); box-shadow: 0 20px 25px -5px rgba(16, 185, 129, 0.3); }
+
+    .featured-card .badge-featured {
+        background: rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(8px);
+        padding: 8px 16px;
+        border-radius: 10px;
+        font-size: 0.75rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        width: fit-content;
+        border: 1px solid rgba(255,255,255,0.2);
+    }
+
+    .featured-card h3 {
+        margin: 20px 0 12px;
+        font-size: 1.75rem;
+        font-weight: 800;
+        line-height: 1.2;
+        letter-spacing: -0.01em;
+    }
+
+    /* Resource Grid */
+    .resources-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+        gap: 32px;
+    }
+
+    .resource-card {
+        background: var(--card-bg);
+        padding: 32px;
+        border-radius: 24px;
+        border: 1px solid #e2e8f0;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    }
+
+    .resource-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        border-color: var(--primary-green);
+    }
+
+    .resource-tags {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+    }
+
+    .tag {
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-size: 0.7rem;
+        font-weight: 800;
+        text-transform: uppercase;
+    }
+
+    .tag-category { background: #f0fdf4; color: var(--primary-green); border: 1px solid #d1fae5; }
+    .tag-age { background: #f5f3ff; color: var(--accent-purple); border: 1px solid #ede9fe; }
+    .tag-type { background: #eff6ff; color: #3b82f6; border: 1px solid #dbeafe; }
+
+    .resource-card h3 {
+        font-size: 1.25rem;
+        font-weight: 800;
+        color: var(--text-dark);
+        margin: 0 0 16px;
+        line-height: 1.4;
+    }
+
+    .resource-card p {
+        font-size: 0.95rem;
+        color: var(--text-muted);
+        line-height: 1.7;
+        margin: 0 0 24px;
+        flex: 1;
+        font-weight: 500;
+    }
+
+    .resource-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 20px;
+        border-top: 1px dashed #e2e8f0;
+    }
+
+    .author-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--text-muted);
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+    .btn-action-small {
+        padding: 10px 18px;
+        font-size: 0.85rem;
+        font-weight: 700;
+    }
+
+    /* Admin Buttons */
+    .admin-controls {
+        display: flex;
+        gap: 12px;
+        margin-top: 20px;
+        padding-top: 16px;
+        border-top: 1px solid #f1f5f9;
+    }
+
+    .btn-admin {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        transition: all 0.2s;
+        font-size: 0.9rem;
+    }
+
+    .btn-edit-tool { background: #fff7ed; color: #f97316; }
+    .btn-delete-tool { background: #fef2f2; color: #ef4444; }
+
+    @media (max-width: 768px) {
+        .header-bar { flex-direction: column; text-align: center; gap: 24px; padding: 24px; }
+        .main-content { padding: 20px; }
+        .filter-grid { grid-template-columns: 1fr; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<main class="main-content">
+    <header class="header-bar">
+        <div class="welcome-section">
+            <h1><i class="fas fa-graduation-cap"></i> Learning Center</h1>
+            <p>Expert-curated resources for your child's developmental journey.</p>
+        </div>
+        
+
+    </header>
+
+    <!-- Filter Section -->
+    <section class="filter-card">
+        <form method="get" class="filter-grid">
+            {% if selected_child %}
+            <input type="hidden" name="child" value="{{ selected_child.id }}">
+            {% endif %}
+            
+            <div class="filter-group">
+                <label>Keywords</label>
+                <input type="text" name="search" value="{{ search_query }}" placeholder="Search by title, topic..." class="search-input">
+            </div>
+
+            <div class="filter-group">
+                <label>Area of Interest</label>
+                <select name="category" class="filter-select">
+                    <option value="">All Topics</option>
+                    {% for cat_id, cat_name in categories %}
+                        <option value="{{ cat_id }}" {% if selected_category == cat_id %}selected{% endif %}>{{ cat_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label>Age Bracket</label>
+                <select name="age_group" class="filter-select">
+                    <option value="">All Ages</option>
+                    {% for age_id, age_name in age_groups %}
+                        <option value="{{ age_id }}" {% if selected_age_group == age_id %}selected{% endif %}>{{ age_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label>Media Type</label>
+                <select name="content_type" class="filter-select">
+                    <option value="">All Media</option>
+                    {% for type_id, type_name in content_types %}
+                        <option value="{{ type_id }}" {% if selected_content_type == type_id %}selected{% endif %}>{{ type_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div style="display: flex; gap: 12px;">
+                <button type="submit" class="btn-primary" style="padding: 14px 24px;">
+                    <i class="fas fa-magnifying-glass"></i> Filter
+                </button>
+                <a href="{% url 'education_resources' %}{% if selected_child %}?child={{ selected_child.id }}{% endif %}" class="btn-secondary">Reset</a>
+            </div>
+        </form>
+    </section>
+
+    {% if featured_resources and not search_query %}
+    <section>
+        <div class="section-header">
+            <h2 class="section-title"><i class="fas fa-star"></i> Featured Learning</h2>
+        </div>
+        <div class="featured-row">
+            {% for resource in featured_resources %}
+            <div class="featured-card">
+                <div>
+                    <div class="badge-featured">{{ resource.get_category_display }}</div>
+                    <h3>{{ resource.title }}</h3>
+                    <p style="font-weight: 500;">{{ resource.description|truncatewords:18 }}</p>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 24px;">
+                    <span style="font-size: 0.85rem; font-weight: 800;"><i class="fas fa-book-open" style="margin-right: 6px;"></i> Expert Guide</span>
+                    <a href="{% url 'education_resource_detail' resource.id %}{% if selected_child %}?child={{ selected_child.id }}{% endif %}" class="btn-secondary" style="background: white; border: none; padding: 10px 20px; font-weight: 800; color: var(--primary-green);">Access Now</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <section>
+        <div class="section-header">
+            <h2 class="section-title"><i class="fas fa-layer-group"></i> Personalized Library</h2>
+            <div style="color: var(--text-muted); font-size: 0.9rem; font-weight: 700; background: white; padding: 6px 16px; border-radius: 100px; border: 1px solid #e2e8f0;">
+                {{ resources.count }} Resources Available
+            </div>
+        </div>
+        
+        <div class="resources-grid">
+            {% if resources %}
+                {% for resource in resources %}
+                <div class="resource-card">
+                    <div class="resource-tags">
+                        <span class="tag tag-category">{{ resource.get_category_display }}</span>
+                        <span class="tag tag-age">{{ resource.get_age_group_display }}</span>
+                        <span class="tag tag-type">{{ resource.get_content_type_display }}</span>
+                    </div>
+                    
+                    <h3>{{ resource.title }}</h3>
+                    <p>{{ resource.description|truncatewords:22 }}</p>
+                    
+                    <div class="resource-footer">
+                        <div class="author-info">
+                            <i class="fas fa-user-doctor"></i>
+                            <span>{{ resource.author|default:"Clinical Expert" }}</span>
+                        </div>
+                        
+                        <div style="display: flex; gap: 12px;">
+                            {% if resource.file_path %}
+                            <a href="{% url 'educational_resource_download' resource.id %}" class="btn-primary btn-action-small">
+                                <i class="fas fa-cloud-arrow-down"></i> {{ resource.cta_label|default:"Access Resource" }}
+                            </a>
+                            {% elif resource.url %}
+                            <a href="{{ resource.url }}" target="_blank" class="btn-primary btn-action-small">
+                                <i class="fas fa-arrow-up-right-from-square"></i> {{ resource.cta_label|default:"Access Resource" }}
+                            </a>
+                            {% else %}
+                            <a href="{% url 'education_resource_detail' resource.id %}{% if selected_child %}?child={{ selected_child.id }}{% endif %}" class="btn-primary btn-action-small">
+                                <i class="fas fa-book-open"></i> {{ resource.cta_label|default:"Access Resource" }}
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    {% comment %} Admin Edit/Delete removed as per user request. Use Admin Dashboard for management. {% endcomment %}
+                </div>
+                {% endfor %}
+            {% else %}
+                <div style="grid-column: 1 / -1; text-align: center; padding: 80px 40px; background: white; border-radius: 32px; border: 2px dashed #e2e8f0;">
+                    <i class="fas fa-magnifying-glass" style="font-size: 3rem; color: #cbd5e1; margin-bottom: 24px; display: block;"></i>
+                    <h3 style="color: var(--text-dark); font-weight: 800; margin-bottom: 12px;">No matching results</h3>
+                    <p style="color: var(--text-muted); font-weight: 500;">Try broadening your search or resetting the topic filters.</p>
+                    <a href="{% url 'education_resources' %}{% if selected_child %}?child={{ selected_child.id }}{% endif %}" class="btn-secondary" style="display: inline-block; margin-top: 24px;">View All Resources</a>
+                </div>
+            {% endif %}
+        </div>
+    </section>
+</main>
+{% endblock %}
+
+{% block footer %}{% endblock %}

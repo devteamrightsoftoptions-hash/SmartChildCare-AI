@@ -1,0 +1,440 @@
+
+  <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Milestones Overview</title>
+<style>
+body {
+    font-family: 'Poppins', sans-serif;
+    background: #f9f9f9;
+    color: #bb5ae1;
+    margin: 0;
+    padding: 20px;
+}
+h2 {
+    font-weight: 600;
+    margin-bottom: 15px;
+    text-align: center;
+}
+a {
+    text-decoration: none;
+    color: #222;
+}
+a:hover {
+    text-decoration: underline;
+}
+hr {
+    margin: 20px 0;
+    border: 0;
+    border-top: 1px solid #ccc;
+}
+.list-group {
+    max-width: 600px;
+    margin: auto;
+    padding: 0;
+    list-style: none;
+}
+.list-group-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    margin-bottom: 8px;
+    border: 1px solid #9e4d8a;
+    border-radius: 8px;
+    background: #fff;
+    color: #222;
+    transition: background 0.2s, box-shadow 0.2s;
+}
+.list-group-item:hover {
+    background: #f0f0f0;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+.badge {
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #fff;
+}
+.badge-success {
+    background-color: #555; /* Dark Gray for On Track */
+}
+.badge-danger {
+    background-color: #000; /* Black for Delay */
+}
+
+/* Parent Journey Card Styling */
+.parent-journey-card {
+    max-width: 700px;
+    margin: 30px auto;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+    color: white;
+}
+
+.card-header {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.card-header h3 {
+    margin: 0;
+    font-size: 1.8rem;
+    font-weight: 700;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.tip-section, .milestone-achieved-section, .guidance-section {
+    background: rgba(255,255,255,0.15);
+    border-radius: 15px;
+    padding: 20px;
+    margin-bottom: 20px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.2);
+}
+
+.tip-section h4, .milestone-achieved-section h4, .guidance-section h4 {
+    margin: 0 0 15px 0;
+    font-size: 1.2rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.tip-content p, .achievement-content p {
+    margin: 0 0 15px 0;
+    line-height: 1.6;
+    font-size: 0.95rem;
+}
+
+.progress-bar-container {
+    background: rgba(255,255,255,0.2);
+    border-radius: 25px;
+    height: 30px;
+    overflow: hidden;
+    margin-top: 15px;
+}
+
+.progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #4ade80 0%, #22c55e 100%);
+    border-radius: 25px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: width 0.5s ease;
+}
+
+.guidance-section ul {
+    margin: 0;
+    padding: 0 0 0 20px;
+}
+
+.guidance-section li {
+    margin-bottom: 8px;
+    line-height: 1.5;
+    font-size: 0.9rem;
+}
+
+.guidance-section li:last-child {
+    margin-bottom: 0;
+}
+
+/* Hide footer content */
+footer, .footer, [class*="footer"] {
+    display: none !important;
+}
+
+/* Hide any elements with footer-related content */
+body > div:last-child,
+body > p:last-child {
+    display: none !important;
+}
+
+/* Parent Notes Styling (keeping for backward compatibility) */
+.parent-notes {
+    max-width: 600px;
+    margin: 30px auto;
+    padding: 20px;
+    background: #f2ecf0;
+    border-radius: 10px;
+    border: 1px solid #ccc;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+}
+.parent-notes h3 {
+    margin-top: 0;
+    font-weight: 600;
+    font-size: 1.1rem;
+}
+.parent-notes ul {
+    margin: 10px 0 0 20px;
+    padding: 0;
+}
+.parent-notes li {
+    margin-bottom: 6px;
+    line-height: 1.6;
+    font-size: 0.95rem;
+}
+</style>
+</head>
+<body>
+<h2>{{ child.child_name }} - Milestone Overview</h2>
+<p><a href="{{ url_for('dashboard') }}">← Back to Dashboard</a></p>
+<hr>
+
+<div class="list-group">
+  {% for group_label in age_groups %}
+    <a href="{{ url_for('milestone_questions', cid=child.id, group_label=group_label) }}" class="list-group-item">
+      <span>{{ group_label.replace('_',' ') }}</span>
+      <span>
+        {{ summary[group_label]['percent'] }}% complete
+        {% if summary[group_label]['alert']=='Yes' %}
+          <span class="badge badge-danger">Delay</span>
+        {% else %}
+          <span class="badge badge-success">On Track</span>
+        {% endif %}
+      </span>
+    </a>
+  {% endfor %}
+</div>
+
+<!-- PARENTING IS A JOURNEY Card - HIDDEN -->
+<!-- <div class="parent-journey-card">
+  <div class="card-header">
+    <h3>🌟 PARENTING IS A JOURNEY</h3>
+  </div>
+  
+  <!-- DEVELOPMENTAL TIP Section -->
+  <div class="tip-section">
+    <h4>💡 DEVELOPMENTAL TIP</h4>
+    <div class="tip-content">
+      {% if total_percent >= 90 %}
+        <p>Continue providing diverse learning experiences through music, art, and outdoor activities to enhance cognitive and physical development.</p>
+      {% elif total_percent >= 70 %}
+        <p>Establish consistent daily routines and read together daily to strengthen language development and create secure attachment bonds.</p>
+      {% elif total_percent >= 50 %}
+        <p>Focus on interactive play and communication. Sing songs, use gestures, and describe daily activities to boost language and social skills.</p>
+      {% elif any_delay %}
+        <p>Be patient and persistent. Celebrate small progress and create a calm, encouraging environment. Consider consulting specialists for targeted support.</p>
+      {% else %}
+        <p>Start with basic milestone tracking. Focus on creating loving interactions and providing age-appropriate stimulation through daily activities.</p>
+      {% endif %}
+    </div>
+  </div>
+  
+  <!-- MILESTONE ACHIEVED! Section -->
+  <div class="milestone-achieved-section">
+    <h4>🎉 MILESTONE ACHIEVED!</h4>
+    <div class="achievement-content">
+      {% set completed_milestones = summary.values() | map(attribute='completed') | sum %}
+      {% set total_milestones = summary.values() | map(attribute='total') | sum %}
+      
+      {% if completed_milestones > 0 %}
+        <p><strong>Congratulations!</strong> {{ child.child_name }} has successfully achieved <strong>{{ completed_milestones }}</strong> out of <strong>{{ total_milestones }}</strong> milestones!</p>
+        
+        <div class="progress-bar-container">
+          <div class="progress-bar" style="width: {{ total_percent }}%">
+            <span>{{ "%.0f"|format(total_percent) }}%</span>
+          </div>
+        </div>
+      {% else %}
+        <p>🌱 The journey begins! Start tracking those precious first milestones and celebrate each new achievement.</p>
+      {% endif %}
+    </div>
+  </div> 
+  
+  <!-- Parent Guidance (existing content) -->
+  <div class="guidance-section">
+    <h4>📋 PARENTAL GUIDANCE</h4>
+    {% set total_percent = (summary.values() | map(attribute='percent') | sum) / (summary | length) %}
+    {% set any_delay = summary.values() | selectattr('alert', 'equalto', 'Yes') | list | length > 0 %}
+
+    {% if total_percent >= 90 and not any_delay %}
+    <ul>
+      <li><strong>Overall Development:</strong> {{ child.child_name }} is developing exceptionally well across all domains.</li>
+      <li><strong>Milestone Achievement:</strong> Over 90% of milestones are completed successfully.</li>
+      <li><strong>Parental Guidance:</strong> Continue providing a stimulating and nurturing environment to maintain steady growth.</li>
+      <li><strong>Next Steps:</strong> Encourage new learning experiences through play and exploration.</li>
+    </ul>
+
+    {% elif total_percent >= 70 and not any_delay %}
+    <ul>
+      <li><strong>Overall Development:</strong> {{ child.child_name }} shows strong and consistent progress.</li>
+      <li><strong>Milestone Achievement:</strong> Most milestones are achieved on time with healthy development trends.</li>
+      <li><strong>Parental Guidance:</strong> Maintain routines that support curiosity and social interaction.</li>
+      <li><strong>Next Steps:</strong> Focus on areas that are nearing completion to ensure full development.</li>
+    </ul>
+
+    {% elif total_percent >= 50 and not any_delay %}
+    <ul>
+      <li><strong>Overall Development:</strong> {{ child.child_name }} is progressing steadily.</li>
+      <li><strong>Milestone Achievement:</strong> Around half the milestones are completed; growth is on the right path.</li>
+      <li><strong>Parental Guidance:</strong> Increase daily interaction through reading, play, and speech-based activities.</li>
+      <li><strong>Next Steps:</strong> Observe for consistent improvements and celebrate small achievements.</li>
+    </ul>
+
+    {% elif any_delay and total_percent >= 60 %}
+    <ul>
+      <li><strong>Overall Development:</strong> {{ child.child_name }} is growing well but a few delays are present.</li>
+      <li><strong>Milestone Achievement:</strong> Most milestones are achieved; a few areas may need more attention.</li>
+      <li><strong>Parental Guidance:</strong> Engage in activities that strengthen delayed areas and monitor progress closely.</li>
+      <li><strong>Next Steps:</strong> If delays persist, consult your pediatrician for developmental guidance.</li>
+    </ul>
+
+    {% elif any_delay and total_percent < 60 %}
+    <ul>
+      <li><strong>Overall Development:</strong> Noticeable delays have been detected in multiple areas.</li>
+      <li><strong>Milestone Achievement:</strong> Fewer than 60% of milestones are complete.</li>
+      <li><strong>Parental Guidance:</strong> Increase structured activities, ensure proper nutrition, and encourage frequent engagement.</li>
+      <li><strong>Next Steps:</strong> It's recommended to seek advice from your pediatrician or a developmental specialist.</li>
+    </ul>
+
+    {% else %}
+    <ul>
+      <li><strong>Overall Development:</strong> Insufficient data to generate a complete progress overview.</li>
+      <li><strong>Next Steps:</strong> Continue updating milestone checklists to see a complete development summary.</li>
+    </ul>
+    {% endif %}
+  </div>
+</div> -->
+
+
+
+    <script>
+// Hide footer content and unwanted cards
+document.addEventListener('DOMContentLoaded', function() {
+    // Function to hide elements by text content
+    function hideByText(searchTexts) {
+        const allElements = document.querySelectorAll('*');
+        allElements.forEach(element => {
+            const text = element.textContent || '';
+            searchTexts.forEach(searchText => {
+                if (text.includes(searchText)) {
+                    element.style.display = 'none';
+                }
+            });
+        });
+    }
+    
+    // Hide SMART CHILD CARE footer content
+    hideByText([
+        'SMART CHILD CARE',
+        'Empowering parents with data-driven insights',
+        'Product',
+        'Features', 
+        'Education',
+        'Pricing',
+        'API',
+        'Company',
+        'About Us',
+        'Our Team',
+        'Careers',
+        'Press',
+        'Support',
+        'Help Center',
+        'Contact Us',
+        'Privacy Policy',
+        'Terms of Service',
+        ' 2026 SMART CHILD CARE',
+        'All rights reserved',
+        'Made with  for parents worldwide'
+    ]);
+    
+    // Hide potential footer elements by class/tag
+    const footers = document.querySelectorAll('footer, .footer, [class*="footer"], [id*="footer"]');
+    footers.forEach(footer => {
+        footer.style.display = 'none';
+    });
+    
+    // Hide last few elements that might be footer
+    const bodyChildren = document.body.children;
+    for (let i = Math.max(0, bodyChildren.length - 5); i < bodyChildren.length; i++) {
+        if (bodyChildren[i]) {
+            const element = bodyChildren[i];
+            const text = element.textContent || '';
+            if (text.includes('Product') || text.includes('Features') || 
+                text.includes('Company') || text.includes('Support') ||
+                text.includes('Privacy') || text.includes('Terms') ||
+                text.includes('SMART CHILD CARE')) {
+                element.style.display = 'none';
+            }
+        }
+    }
+    
+    // Hide any divs or sections that might contain footer
+    const potentialFooters = document.querySelectorAll('div, section, nav');
+    potentialFooters.forEach(element => {
+        const text = element.textContent || '';
+        if (text.includes('SMART CHILD CARE') && 
+            (text.includes('Product') || text.includes('Features') || text.includes(''))) {
+            element.style.display = 'none';
+        }
+    });
+    
+    // Remove any elements added after page load
+    setTimeout(() => {
+        hideByText(['SMART CHILD CARE', 'Product', 'Features', ' 2026']);
+    }, 100);
+    
+    setTimeout(() => {
+        hideByText(['SMART CHILD CARE', 'Product', 'Features', ' 2026']);
+    }, 500);
+    
+    setTimeout(() => {
+        hideByText(['SMART CHILD CARE', 'Product', 'Features', ' 2026']);
+    }, 1000);
+    
+    // Hide unwanted PARENTING IS A JOURNEY and DEVELOPMENTAL TIP cards
+    // Keep only MILESTONE ACHIEVED cards
+    const cards = document.querySelectorAll('*');
+    cards.forEach(card => {
+        const text = card.textContent || '';
+        
+        // Hide cards with PARENTING IS A JOURNEY title
+        if (text.includes('✨ PARENTING IS A JOURNEY') && 
+            text.includes('Congratulations on reaching') &&
+            text.includes('remember to cherish every moment')) {
+            card.style.display = 'none';
+        }
+        
+        // Hide cards with DEVELOPMENTAL TIP title  
+        if (text.includes('💡 DEVELOPMENTAL TIP') && 
+            text.includes('Provide Anu with a variety of toys')) {
+            card.style.display = 'none';
+        }
+        
+        // Hide duplicate "Parenting is a journey" text
+        if (text.includes('Parenting is a journey') && 
+            text.includes('Congratulations on reaching') &&
+            text.includes('remember to cherish every moment')) {
+            // Check if this is a standalone text element (not part of MILESTONE ACHIEVED)
+            if (!text.includes('✨ MILESTONE ACHIEVED')) {
+                card.style.display = 'none';
+            }
+        }
+    });
+    
+    // Keep MILESTONE ACHIEVED cards visible
+    const milestoneCards = document.querySelectorAll('*');
+    milestoneCards.forEach(card => {
+        const text = card.textContent || '';
+        if (text.includes('✨ MILESTONE ACHIEVED') && 
+            text.includes('Anu has achieved several milestones')) {
+            card.style.display = 'block';
+        }
+    });
+});
+</script>
+
+</body>
+</html>
+
+

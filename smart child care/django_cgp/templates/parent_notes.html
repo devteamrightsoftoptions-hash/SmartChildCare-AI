@@ -1,0 +1,330 @@
+{% extends 'base.html' %}
+
+{% block title %}Parent Notes - {{ child.child_name }} | Smart Child Care{% endblock %}
+
+{% block extra_css %}
+<style>
+.notes-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.notes-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 2rem;
+    border-radius: 20px;
+    margin-bottom: 2rem;
+    box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+}
+
+.notes-header h1 {
+    margin: 0 0 0.5rem 0;
+    font-size: 2rem;
+    font-weight: 600;
+}
+
+.notes-header p {
+    margin: 0;
+    opacity: 0.9;
+}
+
+.filter-tabs {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+}
+
+.filter-tab {
+    background: white;
+    border: 2px solid #e2e8f0;
+    padding: 0.75rem 1.5rem;
+    border-radius: 25px;
+    text-decoration: none;
+    color: #64748b;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.filter-tab:hover {
+    border-color: #667eea;
+    color: #667eea;
+}
+
+.filter-tab.active {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    border-color: transparent;
+}
+
+.notes-grid {
+    display: grid;
+    gap: 1.5rem;
+}
+
+.note-card {
+    background: white;
+    border-radius: 20px;
+    padding: 1.5rem;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+    border-left: 4px solid #667eea;
+    position: relative;
+}
+
+.note-card.high {
+    border-left-color: #dc2626;
+}
+
+.note-card.medium {
+    border-left-color: #f59e0b;
+}
+
+.note-card.low {
+    border-left-color: #10b981;
+}
+
+.note-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+}
+
+.note-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+}
+
+.note-title {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #1e293b;
+    margin: 0;
+    flex: 1;
+}
+
+.note-type-badge {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 15px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    text-transform: uppercase;
+}
+
+.note-content {
+    color: #475569;
+    line-height: 1.6;
+    margin-bottom: 1rem;
+}
+
+.note-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.85rem;
+    color: #94a3b8;
+}
+
+.priority-indicator {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 10px;
+    font-weight: 500;
+}
+
+.priority-indicator.high {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.priority-indicator.medium {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.priority-indicator.low {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: white;
+    text-decoration: none;
+    opacity: 0.9;
+    transition: opacity 0.3s ease;
+}
+
+.back-link:hover {
+    opacity: 1;
+}
+
+.pagination {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 2rem;
+}
+
+.pagination a {
+    background: white;
+    color: #667eea;
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 500;
+    border: 2px solid #667eea;
+    transition: all 0.3s ease;
+}
+
+.pagination a:hover {
+    background: #667eea;
+    color: white;
+}
+
+.pagination .current {
+    background: #667eea;
+    color: white;
+}
+
+.no-notes {
+    background: white;
+    border-radius: 20px;
+    padding: 3rem;
+    text-align: center;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+}
+
+.no-notes i {
+    font-size: 4rem;
+    color: #667eea;
+    margin-bottom: 1rem;
+}
+
+.no-notes h3 {
+    color: #1e293b;
+    margin-bottom: 1rem;
+}
+
+.no-notes p {
+    color: #64748b;
+    margin-bottom: 2rem;
+}
+
+@media (max-width: 768px) {
+    .notes-container {
+        padding: 10px;
+    }
+    
+    .filter-tabs {
+        justify-content: center;
+    }
+    
+    .notes-header h1 {
+        font-size: 1.5rem;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="notes-container">
+    <div class="notes-header">
+        <div>
+            <h1>Parent Notes</h1>
+            <p>AI-powered insights and guidance for {{ child.child_name }}'s development</p>
+        </div>
+        <a href="{% url 'milestones_overview' child.id %}" class="back-link">
+            <i class="fas fa-arrow-left"></i>
+            Back to Milestones
+        </a>
+    </div>
+
+    <div class="filter-tabs">
+        <a href="{% url 'parent_notes' child.id %}" class="filter-tab {% if not note_type %}active{% endif %}">
+            <i class="fas fa-list"></i> All Notes
+        </a>
+        <a href="{% url 'parent_notes' child.id %}?type=milestone_insight" class="filter-tab {% if note_type == 'milestone_insight' %}active{% endif %}">
+            <i class="fas fa-lightbulb"></i> Insights
+        </a>
+        <a href="{% url 'parent_notes' child.id %}?type=developmental_tip" class="filter-tab {% if note_type == 'developmental_tip' %}active{% endif %}">
+            <i class="fas fa-info-circle"></i> Tips
+        </a>
+        <a href="{% url 'parent_notes' child.id %}?type=activity_suggestion" class="filter-tab {% if note_type == 'activity_suggestion' %}active{% endif %}">
+            <i class="fas fa-gamepad"></i> Activities
+        </a>
+        <a href="{% url 'parent_notes' child.id %}?type=concern_alert" class="filter-tab {% if note_type == 'concern_alert' %}active{% endif %}">
+            <i class="fas fa-exclamation-triangle"></i> Alerts
+        </a>
+        <a href="{% url 'parent_notes' child.id %}?type=encouragement" class="filter-tab {% if note_type == 'encouragement' %}active{% endif %}">
+            <i class="fas fa-heart"></i> Encouragement
+        </a>
+    </div>
+
+    {% if page_obj %}
+        <div class="notes-grid">
+            {% for note in page_obj %}
+                <div class="note-card {{ note.priority }}">
+                    <div class="note-header">
+                        <h3 class="note-title">{{ note.title }}</h3>
+                        <span class="note-type-badge">{{ note.get_note_type_display }}</span>
+                    </div>
+                    
+                    <div class="note-content">
+                        {{ note.content }}
+                    </div>
+                    
+                    <div class="note-footer">
+                        <div class="priority-indicator {{ note.priority }}">
+                            <i class="fas fa-flag"></i>
+                            {{ note.get_priority_display }} Priority
+                        </div>
+                        <div>
+                            <i class="fas fa-clock"></i>
+                            {{ note.created_at|date:"M d, Y" }}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        {% if page_obj.has_other_pages %}
+            <div class="pagination">
+                {% if page_obj.has_previous %}
+                    <a href="?page={{ page_obj.previous_page_number }}{% if note_type %}&type={{ note_type }}{% endif %}">
+                        <i class="fas fa-chevron-left"></i> Previous
+                    </a>
+                {% endif %}
+                
+                <span class="current">
+                    Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                </span>
+                
+                {% if page_obj.has_next %}
+                    <a href="?page={{ page_obj.next_page_number }}{% if note_type %}&type={{ note_type }}{% endif %}">
+                        Next <i class="fas fa-chevron-right"></i>
+                    </a>
+                {% endif %}
+            </div>
+        {% endif %}
+    {% else %}
+        <div class="no-notes">
+            <i class="fas fa-sticky-note"></i>
+            <h3>No Parent Notes Yet</h3>
+            <p>Start tracking milestones to receive AI-powered insights and personalized guidance for {{ child.child_name }}'s development.</p>
+            <a href="{% url 'milestones_overview' child.id %}" class="filter-tab">
+                <i class="fas fa-chart-line"></i> Track Milestones
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

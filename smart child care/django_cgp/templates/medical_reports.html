@@ -1,0 +1,392 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Medical Reports - {{ child.child_name }} | Child Growth Planner{% endblock %}
+
+{% block extra_css %}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+    :root {
+        --primary-green: #10b981;
+        --primary-dark: #059669;
+        --bg-green: #f0fdf4;
+        --text-dark: #1e293b;
+        --text-muted: #64748b;
+        --card-bg: #ffffff;
+        --accent-blue: #3b82f6;
+        --accent-red: #ef4444;
+        --accent-success: #22c55e;
+    }
+
+    body {
+        font-family: 'Inter', sans-serif;
+        background-color: var(--bg-green) !important;
+        min-height: 100vh;
+        margin: 0;
+        padding: 40px 20px;
+        color: var(--text-dark);
+    }
+
+    .main-content {
+        max-width: 1200px;
+        margin: 0 auto;
+        animation: fadeIn 0.8s ease-out;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .header-card {
+        background: var(--card-bg);
+        padding: 32px;
+        border-radius: 24px;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+        margin-bottom: 32px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border: 1px solid #e2e8f0;
+    }
+
+    .child-info h1 {
+        color: var(--text-dark);
+        font-size: 2rem;
+        font-weight: 800;
+        margin: 0 0 8px 0;
+        letter-spacing: -0.025em;
+    }
+
+    .child-info p {
+        color: var(--text-muted);
+        margin: 0;
+        font-size: 1rem;
+    }
+
+    .btn-back {
+        background: #f1f5f9;
+        color: var(--text-dark);
+        padding: 12px 20px;
+        border-radius: 12px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: 1px solid #e2e8f0;
+    }
+
+    .btn-back:hover {
+        background: #e2e8f0;
+        transform: translateX(-4px);
+    }
+
+    .reports-container {
+        background: var(--card-bg);
+        padding: 32px;
+        border-radius: 24px;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+        border: 1px solid #e2e8f0;
+    }
+
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 32px;
+        padding-bottom: 16px;
+        border-bottom: 2px solid #f1f5f9;
+    }
+
+    .section-title {
+        color: var(--text-dark);
+        font-size: 1.5rem;
+        font-weight: 800;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .section-title i { color: var(--primary-green); }
+
+    .btn-add {
+        background: var(--primary-green);
+        color: white;
+        padding: 12px 24px;
+        border-radius: 12px;
+        text-decoration: none;
+        font-weight: 700;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.2);
+    }
+
+    .btn-add:hover {
+        background: var(--primary-dark);
+        transform: translateY(-2px);
+        box-shadow: 0 10px 15px -3px rgba(16, 185, 129, 0.2);
+    }
+
+    .reports-list {
+        display: grid;
+        gap: 24px;
+    }
+
+    .report-item {
+        background: #f8fafc;
+        padding: 24px;
+        border-radius: 20px;
+        border: 1px solid #f1f5f9;
+        transition: all 0.2s ease;
+        border-left: 6px solid var(--primary-green);
+    }
+
+    .report-item:hover {
+        transform: translateX(4px);
+        background: #ffffff;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    }
+
+    .report-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 20px;
+    }
+
+    .report-title {
+        font-weight: 800;
+        color: var(--text-dark);
+        font-size: 1.15rem;
+        margin-bottom: 4px;
+    }
+
+    .report-type {
+        background: #ecfdf5;
+        color: var(--primary-dark);
+        padding: 6px 14px;
+        border-radius: 100px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.025em;
+        border: 1px solid #d1fae5;
+    }
+
+    .report-meta {
+        display: flex;
+        gap: 32px;
+        margin-bottom: 24px;
+        background: rgba(255,255,255,0.6);
+        padding: 16px;
+        border-radius: 16px;
+    }
+
+    .meta-label {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        font-weight: 700;
+        margin-bottom: 4px;
+        display: block;
+    }
+
+    .meta-value {
+        font-weight: 700;
+        color: var(--text-dark);
+        font-size: 0.95rem;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .meta-value i { color: var(--primary-green); }
+
+    .report-content-body {
+        background: white;
+        padding: 20px;
+        border-radius: 16px;
+        border: 1px solid #f1f5f9;
+        margin-bottom: 20px;
+    }
+
+    .report-description {
+        color: var(--text-muted);
+        font-size: 0.95rem;
+        line-height: 1.6;
+        font-weight: 500;
+        margin-bottom: 16px;
+    }
+
+    .file-attachment {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: var(--primary-dark);
+        font-size: 0.9rem;
+        background: #f0fdf4;
+        padding: 12px 16px;
+        border-radius: 12px;
+        border: 1px solid #d1fae5;
+        font-weight: 600;
+    }
+
+    .report-actions {
+        display: flex;
+        gap: 12px;
+        padding-top: 16px;
+        border-top: 1px dashed #e2e8f0;
+    }
+
+    .action-link {
+        padding: 10px 18px;
+        border-radius: 10px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.2s ease;
+    }
+
+    .btn-download { background: var(--primary-green); color: white; }
+    .btn-download:hover { background: var(--primary-dark); box-shadow: 0 4px 10px rgba(16, 185, 129, 0.2); }
+    
+    .btn-edit { background: #eff6ff; color: var(--accent-blue); }
+    .btn-edit:hover { background: #dbeafe; }
+    
+    .btn-delete { background: #fef2f2; color: var(--accent-red); }
+    .btn-delete:hover { background: #fee2e2; }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 0;
+    }
+
+    .empty-icon {
+        width: 80px;
+        height: 80px;
+        background: #f1f5f9;
+        color: #cbd5e1;
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.5rem;
+        margin: 0 auto 24px;
+    }
+
+    @media (max-width: 768px) {
+        .header-card { flex-direction: column; text-align: center; gap: 20px; }
+        .report-meta { flex-direction: column; gap: 16px; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="main-content">
+    <!-- Page Header -->
+    <div class="header-card">
+        <div class="child-info">
+            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 8px;">
+                <i class="fas fa-file-medical" style="color: var(--primary-green); font-size: 1.5rem;"></i>
+                <h1>Medical Reports</h1>
+            </div>
+            <p>Secure digital archive for {{ child.child_name }}'s health documentation</p>
+        </div>
+    </div>
+
+    <!-- Reports Container -->
+    <div class="reports-container">
+        <div class="section-header">
+            <h2 class="section-title">
+                <i class="fas fa-vault"></i>
+                Medical Records
+            </h2>
+            <a href="{% url 'medical_report_add' child.id %}" class="btn-add">
+                <i class="fas fa-file-circle-plus"></i> Add Report
+            </a>
+        </div>
+
+        <div class="reports-list">
+            {% for report in reports %}
+            <div class="report-item">
+                <div class="report-header">
+                    <div>
+                        <div class="report-title">{{ report.title }}</div>
+                        <span class="report-type">{{ report.get_report_type_display }}</span>
+                    </div>
+                </div>
+
+                <div class="report-meta">
+                    <div>
+                        <span class="meta-label">Issued On</span>
+                        <div class="meta-value">
+                            <i class="fas fa-calendar-day"></i> {{ report.report_date|date:'F d, Y' }}
+                        </div>
+                    </div>
+                    {% if report.doctor_name %}
+                    <div>
+                        <span class="meta-label">Signed By</span>
+                        <div class="meta-value">
+                            <i class="fas fa-user-md"></i> Dr. {{ report.doctor_name }}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="report-content-body">
+                    {% if report.description %}
+                    <div class="report-description">{{ report.description }}</div>
+                    {% endif %}
+                    
+                    {% if report.file_path %}
+                    <div class="file-attachment">
+                        <i class="fas fa-paperclip"></i>
+                        <span>{{ report.file_path.name|truncatechars:40 }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="report-actions">
+                    {% if report.file_path %}
+                    <a href="{% url 'medical_report_download' report.id %}" class="action-link btn-download">
+                        <i class="fas fa-download"></i> Download File
+                    </a>
+                    {% endif %}
+                    
+                    <a href="{% url 'medical_report_edit' report.id %}" class="action-link btn-edit">
+                        <i class="fas fa-pen-to-square"></i> Edit
+                    </a>
+                    
+                    <a href="{% url 'medical_report_delete' report.id %}" class="action-link btn-delete"
+                        onclick="return confirm('Permanently delete this medical report?')">
+                        <i class="fas fa-trash-can"></i> Delete
+                    </a>
+                </div>
+            </div>
+            {% empty %}
+            <div class="empty-state">
+                <div class="empty-icon">
+                    <i class="fas fa-folder-open"></i>
+                </div>
+                <h3 style="font-weight: 800; color: var(--text-dark);">Archive is Empty</h3>
+                <p style="color: var(--text-muted); margin-bottom: 24px;">Start building your child's digital health archive by uploading prescriptions and lab reports.</p>
+                <a href="{% url 'medical_report_add' child.id %}" class="btn-add">
+                    <i class="fas fa-file-circle-plus"></i> Add First Record
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block footer %}{% endblock %}

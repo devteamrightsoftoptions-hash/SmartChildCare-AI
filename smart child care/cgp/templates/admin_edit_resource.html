@@ -1,0 +1,39 @@
+{% extends "admin_base.html" %}
+{% block title %}Admin | Edit Resource{% endblock %}
+{% block content %}
+
+<div class="container bg-white shadow p-4 rounded mt-4" style="max-width: 600px;">
+  <h3 class="text-center text-primary mb-4">✏ Edit Educational Resource</h3>
+  <form method="POST">
+
+    <div class="mb-3">
+      <label class="form-label fw-semibold">Section</label>
+      <input type="text" name="section" class="form-control" 
+             value="{{ resource.section }}" placeholder="e.g., 0–1 Year: Infant Care" required>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label fw-semibold">Title</label>
+      <input type="text" name="title" class="form-control" 
+             value="{{ resource.title }}" placeholder="Resource title" required>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label fw-semibold">Description</label>
+      <textarea name="description" class="form-control" rows="3" placeholder="Short summary">{{ resource.description }}</textarea>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label fw-semibold">Resource URL</label>
+      <input type="url" name="url" class="form-control" 
+             value="{{ resource.url }}" placeholder="https://example.com" required>
+    </div>
+
+    <div class="d-flex justify-content-between">
+      <a href="{{ url_for('admin_resources') }}" class="btn btn-secondary">← Back</a>
+      <button type="submit" class="btn btn-primary">💾 Update Resource</button>
+    </div>
+  </form>
+</div>
+
+{% endblock %}

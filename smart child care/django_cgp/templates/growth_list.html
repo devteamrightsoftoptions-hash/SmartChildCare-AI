@@ -1,0 +1,992 @@
+{% extends 'base.html' %}
+
+{% load static %}
+
+{% block title %}AI-Powered Growth Analytics - {{ child.child_name }}{% endblock %}
+
+{% block footer %}
+<!-- Footer hidden on growth page -->
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary: #4CAF50;
+        --secondary: #2c3e50;
+        --bg: #f5f7fa;
+        --card-bg: #ffffff;
+        --text: #1F2937;
+        --border: #e5e7eb;
+    }
+
+    body {
+        font-family: 'Inter', sans-serif;
+        background: var(--bg);
+        padding: 20px;
+    }
+
+    .growth-page {
+        max-width: 1340px;
+        margin: 0 auto 40px;
+        width: 100%;
+    }
+
+    .growth-panel {
+        background: var(--card-bg);
+        border-radius: 28px;
+        padding: 32px;
+        box-shadow: 0 20px 60px rgba(15, 23, 42, 0.08);
+        border: 1px solid rgba(15, 23, 42, 0.08);
+        display: flex;
+        flex-direction: column;
+        gap: 28px;
+    }
+
+    .panel-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 16px;
+    }
+
+    .panel-title-group h1 {
+        margin: 0;
+        font-size: 1.9rem;
+        color: var(--secondary);
+    }
+
+    .panel-title-group p {
+        margin: 4px 0 0;
+        color: #6b7280;
+        font-size: 0.95rem;
+    }
+
+    .headline-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 0.35rem 0.9rem;
+        border-radius: 999px;
+        background: rgba(102, 126, 234, 0.12);
+        color: #4338ca;
+        font-weight: 600;
+        font-size: 0.8rem;
+    }
+
+    .panel-actions {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .panel-actions .btn {
+        background: var(--primary);
+        color: #fff;
+        border: none;
+        border-radius: 12px;
+        padding: 10px 18px;
+        font-weight: 600;
+        box-shadow: 0 10px 18px rgba(15, 23, 42, 0.15);
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .panel-actions .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 14px 22px rgba(15, 23, 42, 0.2);
+    }
+
+    .status-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        align-items: center;
+    }
+
+    .bmi-card {
+        width: 100%;
+        max-width: 520px;
+        border-radius: 20px;
+        padding: 1.2rem 1.5rem;
+        box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18);
+        color: white;
+    }
+
+    .bmi-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+    }
+
+    .bmi-label {
+        font-size: 0.85rem;
+        opacity: 0.85;
+    }
+
+    .bmi-value {
+        font-size: 1.9rem;
+        font-weight: 800;
+    }
+
+    .bmi-badge {
+        background: rgba(255, 255, 255, 0.2);
+        padding: 0.35rem 0.85rem;
+        border-radius: 12px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+    }
+
+    .bmi-note {
+        margin-top: 0.7rem;
+        font-size: 0.85rem;
+        opacity: 0.9;
+    }
+
+    .ai-status {
+        background: linear-gradient(135deg, #10b981, #059669);
+        color: white;
+        padding: 0.85rem 1rem;
+        border-radius: 12px;
+        font-size: 0.85rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        animation: slideIn 0.5s ease-out;
+        box-shadow: 0 12px 25px rgba(15, 23, 42, 0.15);
+    }
+
+    .ai-status.error {
+        background: linear-gradient(135deg, #ef4444, #dc2626);
+    }
+
+    .ai-status.warning {
+        background: linear-gradient(135deg, #f59e0b, #d97706);
+    }
+
+    .ai-status.success {
+        background: linear-gradient(135deg, #10b981, #059669);
+    }
+
+    @keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateY(-5px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .chart-section {
+        background: var(--card-bg);
+        border-radius: 18px;
+        padding: 24px;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+        border: 1px solid var(--border);
+    }
+
+    .chart-header {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .chart-title {
+        color: #1a202c;
+        font-size: 1.3rem;
+        font-weight: 700;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+    }
+
+    .chart-title i {
+        color: #667eea;
+        font-size: 1.2rem;
+    }
+
+    .chart-container {
+        background: #f8f9fa;
+        border-radius: 15px;
+        padding: 1.5rem;
+        position: relative;
+        height: 380px;
+    }
+
+    .chart-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin: 0;
+    }
+
+    .legend-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.65rem;
+        padding: 0.65rem 0.9rem;
+        border-radius: 999px;
+        background: #ffffff;
+        border: 1px solid rgba(148, 163, 184, 0.28);
+        box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
+        color: #334155;
+        font-size: 0.85rem;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+    }
+
+    .legend-line {
+        width: 30px;
+        border-top: 3px solid currentColor;
+        border-radius: 999px;
+        position: relative;
+        flex-shrink: 0;
+    }
+
+    .legend-line::after {
+        content: '';
+        position: absolute;
+        top: -6px;
+        right: -1px;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: currentColor;
+        border: 2px solid #ffffff;
+        box-shadow: 0 0 0 1px currentColor;
+    }
+
+    .legend-line.no-point::after {
+        display: none;
+    }
+
+    .legend-weight-child {
+        color: #667eea;
+    }
+
+    .legend-height-child {
+        color: #3b82f6;
+    }
+
+    .legend-who-low {
+        color: rgba(239, 68, 68, 0.75);
+    }
+
+    .legend-who-mid {
+        color: #10b981;
+    }
+
+    .legend-who-high {
+        color: rgba(245, 158, 11, 0.8);
+    }
+
+    .legend-dashed {
+        border-top-style: dashed;
+    }
+
+    .chart-insights {
+        margin-top: 1rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.85rem;
+    }
+
+    .insight-card {
+        background: linear-gradient(135deg, #e7f3ff, #f0f9ff);
+        border: 1px solid rgba(102, 126, 234, 0.2);
+        border-radius: 10px;
+        padding: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        color: #1e40af;
+        font-size: 0.9rem;
+    }
+
+    .insight-card i {
+        color: #3b82f6;
+        font-size: 1rem;
+    }
+
+    .chart-summary-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: grid;
+        gap: 0.8rem;
+    }
+
+    .chart-summary-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.8rem;
+        padding: 0.9rem 1rem;
+        border-radius: 14px;
+        background: #ffffff;
+        border: 1px solid rgba(148, 163, 184, 0.24);
+        box-shadow: 0 10px 22px rgba(15, 23, 42, 0.05);
+    }
+
+    .chart-summary-number {
+        width: 1.85rem;
+        height: 1.85rem;
+        border-radius: 999px;
+        background: rgba(59, 130, 246, 0.12);
+        color: #1d4ed8;
+        font-size: 0.85rem;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .chart-summary-text {
+        color: #334155;
+        font-size: 0.92rem;
+        line-height: 1.55;
+    }
+
+    .ai-recommendations {
+        background: var(--card-bg);
+        border-radius: 20px;
+        padding: 2rem;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+        border: 1px solid var(--border);
+    }
+
+    .ai-recommendations h3.section-title {
+        color: #1a202c;
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .ai-recommendations .ai-icon {
+        color: #667eea;
+    }
+
+    .recommendations-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 1.25rem;
+        margin-top: 1.5rem;
+    }
+
+    .recommendation-card {
+        background: #fdfdfd;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 1.5rem;
+        transition: all 0.3s ease;
+        box-shadow: 0 12px 25px rgba(15, 23, 42, 0.08);
+    }
+
+    .recommendation-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .recommendation-card.weight {
+        border-left: 4px solid #10b981;
+    }
+
+    .recommendation-card.height {
+        border-left: 4px solid #3b82f6;
+    }
+
+    .recommendation-card.overall {
+        border-left: 4px solid #8b5cf6;
+    }
+
+    .recommendation-card.nutrition {
+        border-left: 4px solid #f59e0b;
+    }
+
+    .rec-header {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+    }
+
+    .rec-header i {
+        font-size: 1.2rem;
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+    }
+
+    .recommendation-card.weight .rec-header i {
+        background: linear-gradient(135deg, #10b981, #059669);
+    }
+
+    .recommendation-card.height .rec-header i {
+        background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+    }
+
+    .recommendation-card.overall .rec-header i {
+        background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+    }
+
+    .recommendation-card.nutrition .rec-header i {
+        background: linear-gradient(135deg, #f59e0b, #d97706);
+    }
+
+    .rec-header h4 {
+        color: #1a202c;
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin: 0;
+    }
+
+    .rec-content {
+        color: #4b5563;
+        line-height: 1.6;
+    }
+
+    .loading-spinner {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: #64748b;
+        font-size: 0.9rem;
+    }
+
+    .loading-spinner i {
+        color: #667eea;
+    }
+
+    .recommendation-list {
+        list-style: none;
+        padding: 0;
+    }
+
+    .recommendation-list li {
+        background: white;
+        border-radius: 8px;
+        padding: 0.75rem;
+        margin-bottom: 0.5rem;
+        border-left: 3px solid #667eea;
+        font-size: 0.9rem;
+        display: flex;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+
+    .recommendation-list li i {
+        color: #667eea;
+        font-size: 0.8rem;
+        margin-top: 0.2rem;
+        flex-shrink: 0;
+    }
+
+    .no-data-state {
+        background: white;
+        border-radius: 20px;
+        padding: 4rem 2rem;
+        text-align: center;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    .no-data-state i {
+        font-size: 4rem;
+        color: #667eea;
+        margin-bottom: 1rem;
+        opacity: 0.7;
+    }
+
+    .no-data-state h3 {
+        color: #1a202c;
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+    }
+
+    .no-data-state p {
+        color: #64748b;
+        margin-bottom: 2rem;
+        font-size: 1.1rem;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        padding: 12px 24px;
+        border: none;
+        border-radius: 12px;
+        text-decoration: none;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s ease;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+    }
+
+    /* Detailed Recommendations Styles */
+    .detailed-recommendations {
+        margin-top: 1rem;
+    }
+
+    .recommendations-container {
+        max-height: 800px;
+        overflow-y: auto;
+        padding-right: 0.5rem;
+    }
+
+    .recommendations-container::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .recommendations-container::-webkit-scrollbar-track {
+        background: #f1f5f9;
+        border-radius: 3px;
+    }
+
+    .recommendations-container::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 3px;
+    }
+
+    .recommendations-container::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
+    }
+
+    .recommendation-card.expanded .recommendation-content {
+        display: block;
+    }
+
+    .priority-indicator {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+
+    .recommendation-header:hover {
+        background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%);
+    }
+
+    .recommendation-content {
+        animation: slideDown 0.3s ease-out;
+    }
+
+    .growth-records-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.9rem;
+        margin-top: 1rem;
+    }
+
+    .growth-records-table th,
+    .growth-records-table td {
+        padding: 0.75rem 0.8rem;
+        border-bottom: 1px solid #e2e8f0;
+        text-align: left;
+    }
+
+    .growth-records-table thead {
+        background: #f8fafc;
+    }
+
+    .growth-records-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .growth-records-table th.text-right,
+    .growth-records-table td.text-right {
+        text-align: right;
+    }
+
+    .btn-link {
+        background: none;
+        border: none;
+        color: #dc2626;
+        font-weight: 600;
+        cursor: pointer;
+        padding: 0;
+    }
+
+    .btn-link:hover {
+        text-decoration: underline;
+    }
+
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @media (max-width: 768px) {
+        .growth-panel {
+            padding: 22px 18px;
+        }
+
+        .chart-container {
+            height: 320px;
+            padding: 1rem;
+        }
+
+        .legend-item {
+            width: 100%;
+            justify-content: flex-start;
+        }
+
+        .chart-summary-item {
+            padding: 0.85rem 0.9rem;
+        }
+
+        .chart-summary-text {
+            font-size: 0.88rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="growth-page">
+    <div class="growth-panel">
+        <div class="panel-header">
+            <div class="panel-title-group">
+                <span class="headline-chip">Growth Tracker</span>
+                <h1>{{ child.child_name }}</h1>
+                <p class="panel-meta">
+                    {{ child.child_name }} • {{ child.get_age_years_months.0 }}y {{ child.get_age_years_months.1 }}m old
+                </p>
+            </div>
+        </div>
+
+        <div class="status-row">
+            <div class="ai-status" id="aiStatus">
+                <i class="fas fa-robot"></i>
+                <span id="aiStatusText">Initializing AI analysis...</span>
+            </div>
+            {% if current_bmi > 0 %}
+            <div class="bmi-card" style="
+                background: {% if bmi_category == 'NORMAL' %}
+                    linear-gradient(135deg,#22c55e,#16a34a)
+                {% elif bmi_category == 'OVERWEIGHT' %}
+                    linear-gradient(135deg,#f59e0b,#d97706)
+                {% else %}
+                    linear-gradient(135deg,#3b82f6,#1e40af)
+                {% endif %};
+            ">
+                <div class="bmi-header">
+                    <div>
+                        <div class="bmi-label">Current BMI</div>
+                        <div class="bmi-value">{{ current_bmi }}</div>
+                    </div>
+                    <div class="bmi-badge">
+                        {{ bmi_category }}
+                    </div>
+                </div>
+                <div class="bmi-note">
+                    {% if bmi_category == 'NORMAL' %}
+                        ✔ Healthy range
+                    {% elif bmi_category == 'OVERWEIGHT' %}
+                        ⚠ Needs attention
+                    {% else %}
+                        ℹ Improve nutrition
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="records-table-wrapper">
+            <div class="chart-section">
+                <div class="chart-title" style="flex-direction: column; align-items: flex-start; gap: 0.2rem;">
+                    <i class="fas fa-table"></i>
+                    <span style="font-size: 1.25rem;">Growth Records</span>
+                </div>
+                {% if records %}
+                <div style="overflow-x:auto;">
+                    <table class="growth-records-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Height (cm)</th>
+                                <th>Weight (kg)</th>
+                                <th>Note</th>
+                                <th class="text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for record in records %}
+                            <tr>
+                                <td>{{ record.record_date|date:"M d, Y" }}</td>
+                                <td>{{ record.height }}</td>
+                                <td>{{ record.weight }}</td>
+                                <td>{{ record.note|default:"—" }}</td>
+                                <td class="text-right">
+                                    <form method="post" action="{% url 'growth_delete' record.id child.id %}" style="display:inline;">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-link" onclick="return confirm('Delete this growth record?');">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="no-data-state" style="padding: 1.5rem; margin-top: 1rem;">
+                    <p class="empty-notes-text" style="margin:0;">
+                        No growth records yet. Add one using the “Add Growth Record” form below to track height/weight history.
+                    </p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+  
+
+  
+    {% if has_growth_data %}
+    <!-- Weight Chart -->
+    <div class="chart-section">
+        <div class="chart-header">
+            <h3 class="chart-title">
+                <i class="fas fa-weight"></i>
+                <span>Weight Growth Chart</span>
+            </h3>
+            <div class="chart-legend" aria-label="Weight chart legend">
+                <div class="legend-item">
+                    <span class="legend-line legend-weight-child"></span>
+                    <span>Child's weight</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-line legend-who-low legend-dashed no-point"></span>
+                    <span>WHO 3rd percentile</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-line legend-who-mid legend-dashed"></span>
+                    <span>WHO median</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-line legend-who-high legend-dashed no-point"></span>
+                    <span>WHO 97th percentile</span>
+                </div>
+            </div>
+        </div>
+        <div class="chart-container">
+            <canvas id="weightChart" width="400" height="200"></canvas>
+        </div>
+        <div class="chart-insights">
+            <div class="insight-card">
+                <i class="fas fa-lightbulb"></i>
+                <span>What the weight chart labels mean</span>
+            </div>
+            <ol class="chart-summary-list" aria-label="Weight chart label explanation">
+                <li class="chart-summary-item">
+                    <span class="chart-summary-number">1</span>
+                    <span class="chart-summary-text"><strong>Child's weight:</strong> This line shows the child's actual recorded weight over time.</span>
+                </li>
+                <li class="chart-summary-item">
+                    <span class="chart-summary-number">2</span>
+                    <span class="chart-summary-text"><strong>WHO 3rd percentile:</strong> This lower guide line shows the lower end of the usual WHO weight range for children of the same age.</span>
+                </li>
+                <li class="chart-summary-item">
+                    <span class="chart-summary-number">3</span>
+                    <span class="chart-summary-text"><strong>WHO median:</strong> This middle guide line shows the typical midpoint weight for children of the same age.</span>
+                </li>
+                <li class="chart-summary-item">
+                    <span class="chart-summary-number">4</span>
+                    <span class="chart-summary-text"><strong>WHO 97th percentile:</strong> This upper guide line shows the higher end of the usual WHO weight range for children of the same age.</span>
+                </li>
+            </ol>
+        </div>
+    </div>
+
+    <!-- Height Chart -->
+    <div class="chart-section">
+        <div class="chart-header">
+            <h3 class="chart-title">
+                <i class="fas fa-ruler-vertical"></i>
+                <span>Height Growth Chart</span>
+            </h3>
+            <div class="chart-legend" aria-label="Height chart legend">
+                <div class="legend-item">
+                    <span class="legend-line legend-height-child"></span>
+                    <span>Child's height</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-line legend-who-low legend-dashed no-point"></span>
+                    <span>WHO 3rd percentile</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-line legend-who-mid legend-dashed"></span>
+                    <span>WHO median</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-line legend-who-high legend-dashed no-point"></span>
+                    <span>WHO 97th percentile</span>
+                </div>
+            </div>
+        </div>
+        <div class="chart-container">
+            <canvas id="heightChart" width="400" height="200"></canvas>
+        </div>
+        <div class="chart-insights">
+            <div class="insight-card">
+                <i class="fas fa-lightbulb"></i>
+                <span>What the height chart labels mean</span>
+            </div>
+            <ol class="chart-summary-list" aria-label="Height chart label explanation">
+                <li class="chart-summary-item">
+                    <span class="chart-summary-number">1</span>
+                    <span class="chart-summary-text"><strong>Child's height:</strong> This line shows the child's actual recorded height over time.</span>
+                </li>
+                <li class="chart-summary-item">
+                    <span class="chart-summary-number">2</span>
+                    <span class="chart-summary-text"><strong>WHO 3rd percentile:</strong> This lower guide line shows the lower end of the usual WHO height range for children of the same age.</span>
+                </li>
+                <li class="chart-summary-item">
+                    <span class="chart-summary-number">3</span>
+                    <span class="chart-summary-text"><strong>WHO median:</strong> This middle guide line shows the typical midpoint height for children of the same age.</span>
+                </li>
+                <li class="chart-summary-item">
+                    <span class="chart-summary-number">4</span>
+                    <span class="chart-summary-text"><strong>WHO 97th percentile:</strong> This upper guide line shows the higher end of the usual WHO height range for children of the same age.</span>
+                </li>
+            </ol>
+        </div>
+    </div>
+
+    <div class="ai-section">
+        <h3 class="section-title" style="justify-content: center; color: #1a202c; margin-bottom: 2rem;">
+            <i class="fas fa-heartbeat" style="color: #ef4444;"></i> Health Recommendation
+        </h3>
+
+        <div class="recommendations-grid">
+            <!-- Weight Analysis -->
+            <div class="recommendation-card weight">
+                <div class="rec-header">
+                    <i class="fas fa-weight"></i>
+                    <h4>WEIGHT</h4>
+                </div>
+                <div class="rec-content" id="weightRecommendations">
+                    <div class="loading-spinner">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        <span>Analyzing weight patterns...</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Height Analysis -->
+            <div class="recommendation-card height">
+                <div class="rec-header">
+                    <i class="fas fa-ruler-vertical"></i>
+                    <h4>HEIGHT</h4>
+                </div>
+                <div class="rec-content" id="heightRecommendations">
+                    <div class="loading-spinner">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        <span>Analyzing height patterns...</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    {% else %}
+    <div class="no-data-state">
+        <i class="fas fa-chart-line"></i>
+        <h3>No Growth Data Available</h3>
+        <p>Add growth records to see AI-powered analysis and predictions</p>
+        <a href="{% url 'growth_add' child.id %}" class="btn-primary">
+            <i class="fas fa-plus"></i> Add Growth Record
+        </a>
+    </div>
+    {% endif %}
+    </div>
+</div>
+
+{{ growth_records|json_script:"growth-records-data" }}
+{{ ai_chart_data|json_script:"ai-chart-data" }}
+{{ ai_analysis|json_script:"ai-analysis-data" }}
+{{ ai_recommendations|json_script:"ai-recommendations-data" }}
+{{ height_recommendations|json_script:"height-recommendations-data" }}
+{{ weight_recommendations|json_script:"weight-recommendations-data" }}
+
+<!-- Hidden element to pass birth date to JavaScript -->
+<div style="display: none;" data-birth-date="{{ child.dob|date:'Y-m-d' }}"></div>
+
+<script defer src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+<script defer src="{% static 'js/ai_growth_charts.js' %}?v=20260405-single-value-labels"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    function updateChartEndLabelsWithValues() {
+        if (typeof Chart === 'undefined') {
+            return;
+        }
+
+        [
+            { id: 'weightChart', unit: 'kg' },
+            { id: 'heightChart', unit: 'cm' }
+        ].forEach(function (chartConfig) {
+            const canvas = document.getElementById(chartConfig.id);
+            if (!canvas || typeof Chart.getChart !== 'function') {
+                return;
+            }
+
+            const chart = Chart.getChart(canvas);
+            if (!chart || !chart.data || !Array.isArray(chart.data.datasets)) {
+                return;
+            }
+
+            chart.data.datasets.forEach(function (dataset) {
+                if (!Array.isArray(dataset.data)) {
+                    return;
+                }
+
+                const lastValue = [...dataset.data]
+                    .reverse()
+                    .find(function (value) {
+                        return value !== null && value !== undefined && !Number.isNaN(Number(value));
+                    });
+
+                if (lastValue !== undefined) {
+                    dataset.endLabel = Number(lastValue).toFixed(1) + ' ' + chartConfig.unit;
+                }
+            });
+
+            chart.update();
+        });
+    }
+
+    [0, 150, 600].forEach(function (delay) {
+        window.setTimeout(updateChartEndLabelsWithValues, delay);
+    });
+});
+</script>
+{% endblock %}

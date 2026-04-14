@@ -1,0 +1,858 @@
+{% extends 'base.html' %}
+
+{% block title %}AI Growth Analytics - {{ child.child_name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+body {
+    font-family: 'Inter', sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.growth-analytics {
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.analytics-header {
+    background: white;
+    padding: 2rem;
+    border-radius: 20px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+    margin-bottom: 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.ai-badge {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+}
+
+/* Module Purpose Section */
+.module-purpose {
+    background: white;
+    border-radius: 20px;
+    padding: 2rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    margin-bottom: 2rem;
+}
+
+.purpose-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.purpose-icon {
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.5rem;
+}
+
+.purpose-title {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #333;
+}
+
+.purpose-description {
+    color: #666;
+    line-height: 1.6;
+    font-size: 1.1rem;
+}
+
+.key-features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin-top: 2rem;
+}
+
+.feature-card {
+    background: #f8f9fa;
+    padding: 1.5rem;
+    border-radius: 15px;
+    border-left: 4px solid #667eea;
+}
+
+.feature-icon {
+    font-size: 2rem;
+    color: #667eea;
+    margin-bottom: 1rem;
+}
+
+.feature-title {
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 0.5rem;
+}
+
+.feature-description {
+    color: #666;
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+/* Dynamic Charts Section */
+.dynamic-charts {
+    background: white;
+    border-radius: 20px;
+    padding: 2rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    margin-bottom: 2rem;
+}
+
+.chart-container {
+    background: #f8f9fa;
+    border-radius: 15px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    position: relative;
+    height: 400px;
+}
+
+.chart-canvas {
+    width: 100%;
+    height: 100%;
+    position: relative;
+}
+
+/* WHO Percentile Comparison */
+.who-comparison {
+    background: white;
+    border-radius: 20px;
+    padding: 2rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    margin-bottom: 2rem;
+}
+
+.percentile-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1rem;
+}
+
+.percentile-table th,
+.percentile-table td {
+    padding: 1rem;
+    text-align: left;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.percentile-table th {
+    background: #f8f9fa;
+    font-weight: 600;
+    color: #333;
+}
+
+.percentile-band {
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-align: center;
+}
+
+.band-severe { background: #dc3545; color: white; }
+.band-underweight { background: #fd7e14; color: white; }
+.band-normal { background: #28a745; color: white; }
+.band-overweight { background: #ffc107; color: #333; }
+.band-obese { background: #6f42c1; color: white; }
+
+/* Visual Growth Tracking */
+.visual-tracking {
+    background: white;
+    border-radius: 20px;
+    padding: 2rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    margin-bottom: 2rem;
+}
+
+.zone-indicators {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.zone-card {
+    padding: 1.5rem;
+    border-radius: 15px;
+    text-align: center;
+    color: white;
+}
+
+.zone-green { background: linear-gradient(135deg, #28a745, #20c997); }
+.zone-yellow { background: linear-gradient(135deg, #ffc107, #fd7e14); }
+.zone-red { background: linear-gradient(135deg, #dc3545, #c82333); }
+
+.zone-icon {
+    font-size: 2.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.zone-title {
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+}
+
+.zone-description {
+    font-size: 0.9rem;
+    opacity: 0.9;
+}
+
+.progress-indicators {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+}
+
+.progress-card {
+    background: #f8f9fa;
+    padding: 1.5rem;
+    border-radius: 15px;
+    border-left: 4px solid #667eea;
+}
+
+.progress-icon {
+    font-size: 2rem;
+    margin-bottom: 1rem;
+}
+
+.progress-up { color: #28a745; }
+.progress-stable { color: #ffc107; }
+.progress-down { color: #dc3545; }
+
+.progress-title {
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 0.5rem;
+}
+
+.progress-description {
+    color: #666;
+    font-size: 0.9rem;
+}
+
+/* Medical Relevance */
+.medical-relevance {
+    background: white;
+    border-radius: 20px;
+    padding: 2rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    margin-bottom: 2rem;
+}
+
+.relevance-points {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+}
+
+.relevance-point {
+    background: #e7f3ff;
+    padding: 1.5rem;
+    border-radius: 15px;
+    border-left: 4px solid #667eea;
+}
+
+.relevance-icon {
+    font-size: 2rem;
+    color: #667eea;
+    margin-bottom: 1rem;
+}
+
+.relevance-title {
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 0.5rem;
+}
+
+.relevance-description {
+    color: #666;
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+/* What It Is/Is Not */
+.clarity-section {
+    background: white;
+    border-radius: 20px;
+    padding: 2rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    margin-bottom: 2rem;
+}
+
+.is-not-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    margin-top: 1.5rem;
+}
+
+.is-section, .not-section {
+    padding: 1.5rem;
+    border-radius: 15px;
+}
+
+.is-section {
+    background: #d4edda;
+    border-left: 4px solid #28a745;
+}
+
+.not-section {
+    background: #f8d7da;
+    border-left: 4px solid #dc3545;
+}
+
+.section-title {
+    font-weight: 600;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.is-title { color: #155724; }
+.not-title { color: #721c24; }
+
+.feature-list {
+    list-style: none;
+    padding: 0;
+}
+
+.feature-list li {
+    padding: 0.5rem 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.is-list li { color: #155724; }
+.not-list li { color: #721c24; }
+
+/* Current Data Display */
+.current-data {
+    background: white;
+    border-radius: 20px;
+    padding: 2rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    margin-bottom: 2rem;
+}
+
+.data-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+}
+
+.data-item {
+    background: #f8f9fa;
+    padding: 1.5rem;
+    border-radius: 15px;
+    text-align: center;
+}
+
+.data-value {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #667eea;
+    margin-bottom: 0.5rem;
+}
+
+.data-label {
+    color: #666;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.section-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.ai-icon {
+    color: #667eea;
+    font-size: 1.2rem;
+}
+
+@media (max-width: 768px) {
+    .growth-analytics {
+        padding: 1rem;
+    }
+    
+    .analytics-header {
+        flex-direction: column;
+        text-align: center;
+        gap: 1rem;
+    }
+    
+    .key-features,
+    .zone-indicators,
+    .progress-indicators,
+    .relevance-points,
+    .is-not-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .purpose-header {
+        flex-direction: column;
+        text-align: center;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="growth-analytics">
+    <div class="analytics-header">
+        <div>
+            <h1>AI Growth Charts & Analytics Module</h1>
+            <p>Transforming raw measurements into meaningful insights for {{ child.child_name }}</p>
+        </div>
+        <div class="ai-badge">
+            <i class="fas fa-chart-line"></i> AI Powered
+        </div>
+    </div>
+
+    <!-- 1. What This Module Actually Does (Core Purpose) -->
+    <div class="module-purpose">
+        <div class="purpose-header">
+            <div class="purpose-icon">
+                <i class="fas fa-bullseye"></i>
+            </div>
+            <div>
+                <h2 class="purpose-title">Core Purpose</h2>
+                <p class="purpose-description">
+                    The Growth Charts & Analytics Module transforms raw growth measurements into meaningful insights by comparing a child's physical growth with internationally accepted standards. Instead of just storing height and weight, the system analyzes trends, deviations, and risks over time.
+                </p>
+            </div>
+        </div>
+        
+        <div class="key-features">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <h3 class="feature-title">Trend Analysis</h3>
+                <p class="feature-description">Analyzes growth patterns over time to identify acceleration, stagnation, or deceleration</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-globe"></i>
+                </div>
+                <h3 class="feature-title">WHO Standards</h3>
+                <p class="feature-description">Compares growth against WHO international standards for accurate assessment</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <h3 class="feature-title">Risk Detection</h3>
+                <p class="feature-description">Early identification of potential growth issues before they become serious</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-eye"></i>
+                </div>
+                <h3 class="feature-title">Visual Insights</h3>
+                <p class="feature-description">Easy-to-understand visual representations for parents without medical knowledge</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Dynamic Growth Charts -->
+    <div class="dynamic-charts">
+        <h2 class="section-title">
+            <i class="fas fa-chart-area ai-icon"></i>
+            Dynamic Growth Charts
+        </h2>
+        
+        <div style="background: #f8f9fa; padding: 1.5rem; border-radius: 10px; margin-bottom: 1.5rem;">
+            <h3 style="color: #333; margin-bottom: 1rem;">What is Plotted</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                <div style="background: white; padding: 1rem; border-radius: 8px;">
+                    <i class="fas fa-ruler-vertical" style="color: #667eea; margin-bottom: 0.5rem;"></i>
+                    <strong>Height (cm)</strong>
+                    <p style="color: #666; font-size: 0.9rem; margin: 0.5rem 0;">Linear growth measurement</p>
+                </div>
+                <div style="background: white; padding: 1rem; border-radius: 8px;">
+                    <i class="fas fa-weight" style="color: #28a745; margin-bottom: 0.5rem;"></i>
+                    <strong>Weight (kg)</strong>
+                    <p style="color: #666; font-size: 0.9rem; margin: 0.5rem 0;">Body mass measurement</p>
+                </div>
+                <div style="background: white; padding: 1rem; border-radius: 8px;">
+                    <i class="fas fa-calculator" style="color: #ffc107; margin-bottom: 0.5rem;"></i>
+                    <strong>BMI</strong>
+                    <p style="color: #666; font-size: 0.9rem; margin: 0.5rem 0;">Body Mass Index</p>
+                </div>
+                <div style="background: white; padding: 1rem; border-radius: 8px;">
+                    <i class="fas fa-circle" style="color: #fd7e14; margin-bottom: 0.5rem;"></i>
+                    <strong>Head Circumference</strong>
+                    <p style="color: #666; font-size: 0.9rem; margin: 0.5rem 0;">For infants</p>
+                </div>
+            </div>
+        </div>
+        
+        <div style="background: #e7f3ff; padding: 1.5rem; border-radius: 10px; margin-bottom: 1.5rem;">
+            <h3 style="color: #333; margin-bottom: 1rem;">Why Dynamic</h3>
+            <p style="color: #666; margin-bottom: 1rem;">The charts are not static images:</p>
+            <ul style="color: #666; line-height: 1.6;">
+                <li><strong>Automatically update</strong> when new data is entered</li>
+                <li><strong>Display growth over time</strong> (weeks/months/years)</li>
+                <li><strong>Allow zooming</strong>, filtering by age range, and comparison across periods</li>
+            </ul>
+        </div>
+        
+        <div class="chart-container">
+            <div class="chart-canvas">
+                <div style="display: flex; align-items: center; justify-content: center; height: 100%; flex-direction: column;">
+                    <i class="fas fa-chart-area" style="font-size: 3rem; color: #667eea; margin-bottom: 1rem;"></i>
+                    <h3 style="color: #333;">Dynamic Growth Chart</h3>
+                    <p style="color: #666;">Interactive visualization with WHO percentile curves</p>
+                    <p style="color: #999; font-size: 0.9rem; margin-top: 1rem;">Chart will display real growth data when measurements are added</p>
+                </div>
+            </div>
+        </div>
+        
+        <div style="background: #fff3cd; padding: 1.5rem; border-radius: 10px;">
+            <h4 style="color: #856404; margin-bottom: 1rem;">
+                <i class="fas fa-lightbulb"></i> Example
+            </h4>
+            <p style="color: #856404; margin-bottom: 1rem;">
+                If a parent enters weight at 6 months, 9 months, and 12 months, the chart draws a continuous curve showing whether growth is:
+            </p>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem;">
+                <div style="background: white; padding: 1rem; border-radius: 8px; text-align: center;">
+                    <i class="fas fa-arrow-up" style="color: #28a745; font-size: 1.5rem; margin-bottom: 0.5rem;"></i>
+                    <strong>Steady</strong>
+                </div>
+                <div style="background: white; padding: 1rem; border-radius: 8px; text-align: center;">
+                    <i class="fas fa-minus" style="color: #ffc107; font-size: 1.5rem; margin-bottom: 0.5rem;"></i>
+                    <strong>Slowing</strong>
+                </div>
+                <div style="background: white; padding: 1rem; border-radius: 8px; text-align: center;">
+                    <i class="fas fa-arrow-down" style="color: #dc3545; font-size: 1.5rem; margin-bottom: 0.5rem;"></i>
+                    <strong>Rapid (possible risk)</strong>
+                </div>
+            </div>
+            <p style="color: #856404; margin-top: 1rem; font-style: italic;">
+                <strong>Key idea:</strong> Trend matters more than a single value
+            </p>
+        </div>
+    </div>
+
+    <!-- 3. WHO Percentile Comparison -->
+    <div class="who-comparison">
+        <h2 class="section-title">
+            <i class="fas fa-globe ai-icon"></i>
+            WHO Percentile Comparison
+        </h2>
+        
+        <div style="background: #f8f9fa; padding: 1.5rem; border-radius: 10px; margin-bottom: 1.5rem;">
+            <h3 style="color: #333; margin-bottom: 1rem;">World Health Organization Standards</h3>
+            <p style="color: #666; margin-bottom: 1rem;">
+                WHO provides standard child growth reference data based on millions of healthy children worldwide.
+            </p>
+        </div>
+        
+        <div style="background: white; padding: 1.5rem; border-radius: 10px; margin-bottom: 1.5rem;">
+            <h3 style="color: #333; margin-bottom: 1rem;">What is a Percentile</h3>
+            <p style="color: #666; margin-bottom: 1rem;">
+                A percentile shows how a child compares with peers of the same age and gender.
+            </p>
+            <table class="percentile-table">
+                <thead>
+                    <tr>
+                        <th>Percentile</th>
+                        <th>Meaning</th>
+                        <th>Visual Indicator</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>50th</strong></td>
+                        <td>Average growth</td>
+                        <td><span class="percentile-band band-normal">Normal</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>&lt; 3rd</strong></td>
+                        <td>Severely undergrown</td>
+                        <td><span class="percentile-band band-severe">Alert</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>3rd–15th</strong></td>
+                        <td>Underweight risk</td>
+                        <td><span class="percentile-band band-underweight">Monitor</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>15th–85th</strong></td>
+                        <td>Normal range</td>
+                        <td><span class="percentile-band band-normal">Healthy</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>&gt; 85th</strong></td>
+                        <td>Overweight risk</td>
+                        <td><span class="percentile-band band-overweight">Watch</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div style="background: #e7f3ff; padding: 1.5rem; border-radius: 10px;">
+            <h3 style="color: #333; margin-bottom: 1rem;">How the System Uses WHO Data</h3>
+            <ol style="color: #666; line-height: 1.6;">
+                <li><strong>Child's age + gender is detected</strong></li>
+                <li><strong>Entered height/weight is mapped to WHO tables</strong></li>
+                <li><strong>System calculates percentile automatically</strong></li>
+                <li><strong>Result is plotted on the growth chart</strong></li>
+            </ol>
+            
+            <div style="background: white; padding: 1.5rem; border-radius: 10px; margin-top: 1rem;">
+                <h4 style="color: #333; margin-bottom: 1rem;">Visual Result</h4>
+                <p style="color: #666; margin-bottom: 1rem;">
+                    WHO percentile curves (3rd, 15th, 50th, 85th, 97th) with child's growth curve overlaid on top
+                </p>
+                <p style="color: #666; font-style: italic;">
+                    Parents don't need medical knowledge — the chart tells the story
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. Visual Growth Progress Tracking -->
+    <div class="visual-tracking">
+        <h2 class="section-title">
+            <i class="fas fa-eye ai-icon"></i>
+            Visual Growth Progress Tracking
+        </h2>
+        
+        <p style="color: #666; margin-bottom: 2rem;">
+            This is where analytics come in - the system visually highlights growth patterns and risks.
+        </p>
+        
+        <div class="zone-indicators">
+            <div class="zone-card zone-green">
+                <div class="zone-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <h3 class="zone-title">Green Zone</h3>
+                <p class="zone-description">Healthy growth</p>
+            </div>
+            <div class="zone-card zone-yellow">
+                <div class="zone-icon">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <h3 class="zone-title">Yellow Zone</h3>
+                <p class="zone-description">Needs monitoring</p>
+            </div>
+            <div class="zone-card zone-red">
+                <div class="zone-icon">
+                    <i class="fas fa-times-circle"></i>
+                </div>
+                <h3 class="zone-title">Red Zone</h3>
+                <p class="zone-description">Medical attention suggested</p>
+            </div>
+        </div>
+        
+        <div class="progress-indicators">
+            <div class="progress-card">
+                <div class="progress-icon progress-up">
+                    <i class="fas fa-arrow-up"></i>
+                </div>
+                <h3 class="progress-title">Upward Trend</h3>
+                <p class="progress-description">Healthy development</p>
+            </div>
+            <div class="progress-card">
+                <div class="progress-icon progress-stable">
+                    <i class="fas fa-minus"></i>
+                </div>
+                <h3 class="progress-title">Flat Trend</h3>
+                <p class="progress-description">Possible growth delay</p>
+            </div>
+            <div class="progress-card">
+                <div class="progress-icon progress-down">
+                    <i class="fas fa-arrow-down"></i>
+                </div>
+                <h3 class="progress-title">Drop Across Percentiles</h3>
+                <p class="progress-description">Warning sign</p>
+            </div>
+        </div>
+        
+        <div style="background: #fff3cd; padding: 1.5rem; border-radius: 10px;">
+            <h4 style="color: #856404; margin-bottom: 1rem;">
+                <i class="fas fa-lightbulb"></i> Example
+            </h4>
+            <p style="color: #856404; margin-bottom: 1rem;">
+                If a child was at 50th percentile at 1 year and drops to 15th percentile at 2 years:
+            </p>
+            <div style="background: white; padding: 1.5rem; border-radius: 10px; border-left: 4px solid #ffc107;">
+                <p style="color: #856404; font-weight: 600;">
+                    <i class="fas fa-exclamation-triangle"></i> 
+                    "Growth deceleration detected — nutritional or medical review recommended"
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. Why This Module is Critical -->
+    <div class="medical-relevance">
+        <h2 class="section-title">
+            <i class="fas fa-heartbeat ai-icon"></i>
+            Medical Relevance
+        </h2>
+        
+        <p style="color: #666; margin-bottom: 1.5rem;">
+            Growth delays often appear visually before symptoms. Early detection allows for timely intervention.
+        </p>
+        
+        <div class="relevance-points">
+            <div class="relevance-point">
+                <div class="relevance-icon">
+                    <i class="fas fa-apple-alt"></i>
+                </div>
+                <h3 class="relevance-title">Nutrition Correction</h3>
+                <p class="relevance-description">Identify nutritional deficiencies early and adjust diet accordingly</p>
+            </div>
+            <div class="relevance-point">
+                <div class="relevance-icon">
+                    <i class="fas fa-stethoscope"></i>
+                </div>
+                <h3 class="relevance-title">Medical Screening</h3>
+                <p class="relevance-description">Detect underlying medical conditions that may affect growth</p>
+            </div>
+            <div class="relevance-point">
+                <div class="relevance-icon">
+                    <i class="fas fa-brain"></i>
+                </div>
+                <h3 class="relevance-title">Developmental Support</h3>
+                <p class="relevance-description">Provide early intervention for developmental delays</p>
+            </div>
+        </div>
+        
+        <div style="background: #d4edda; padding: 1.5rem; border-radius: 10px; margin-top: 2rem;">
+            <h3 style="color: #155724; margin-bottom: 1rem;">
+                <i class="fas fa-shield-alt"></i> Preventive Health Indicator
+            </h3>
+            <p style="color: #155724;">
+                This module acts as a preventive health indicator, not just a record system.
+            </p>
+        </div>
+    </div>
+
+    <!-- 6. What This Module Is/Is Not -->
+    <div class="clarity-section">
+        <h2 class="section-title">
+            <i class="fas fa-info-circle ai-icon"></i>
+            Important Clarity
+        </h2>
+        
+        <div class="is-not-grid">
+            <div class="not-section">
+                <h3 class="section-title not-title">
+                    <i class="fas fa-times-circle"></i>
+                    What This Module is NOT
+                </h3>
+                <ul class="feature-list not-list">
+                    <li><i class="fas fa-times"></i> Not just charts</li>
+                    <li><i class="fas fa-times"></i> Not manual interpretation</li>
+                    <li><i class="fas fa-times"></i> Not static WHO tables</li>
+                    <li><i class="fas fa-times"></i> Not just data storage</li>
+                </ul>
+            </div>
+            
+            <div class="is-section">
+                <h3 class="section-title is-title">
+                    <i class="fas fa-check-circle"></i>
+                    What This Module IS
+                </h3>
+                <ul class="feature-list is-list">
+                    <li><i class="fas fa-check"></i> Automated analysis</li>
+                    <li><i class="fas fa-check"></i> Standardized comparisons</li>
+                    <li><i class="fas fa-check"></i> Trend-aware insights</li>
+                    <li><i class="fas fa-check"></i> Clinically meaningful</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Current Child Data -->
+    <div class="current-data">
+        <h2 class="section-title">
+            <i class="fas fa-child ai-icon"></i>
+            Current Data for {{ child.child_name }}
+        </h2>
+        
+        {% if growth_records %}
+            <div class="data-grid">
+                <div class="data-item">
+                    <div class="data-value">{{ growth_records.count }}</div>
+                    <div class="data-label">Growth Records</div>
+                </div>
+                <div class="data-item">
+                    <div class="data-value">{{ child.get_age_years_months.0 }}y {{ child.get_age_years_months.1 }}m</div>
+                    <div class="data-label">Current Age</div>
+                </div>
+                <div class="data-item">
+                    <div class="data-value">{{ child.current_height|default:"--" }}</div>
+                    <div class="data-label">Height (cm)</div>
+                </div>
+                <div class="data-item">
+                    <div class="data-value">{{ child.current_weight|default:"--" }}</div>
+                    <div class="data-label">Weight (kg)</div>
+                </div>
+            </div>
+            
+            <div style="background: #e7f3ff; padding: 1.5rem; border-radius: 10px; margin-top: 2rem;">
+                <p style="color: #667eea; margin-bottom: 1rem;">
+                    <i class="fas fa-info-circle"></i> 
+                    Add more growth records to see detailed AI analytics and percentile calculations
+                </p>
+                <a href="{% url 'growth_add' child.id %}" style="background: #667eea; color: white; padding: 0.75rem 1.5rem; border-radius: 8px; text-decoration: none; font-weight: 600;">
+                    <i class="fas fa-plus"></i> Add Growth Record
+                </a>
+            </div>
+        {% else %}
+            <div style="background: #fff3cd; padding: 2rem; border-radius: 10px; text-align: center;">
+                <i class="fas fa-chart-line" style="font-size: 3rem; color: #ffc107; margin-bottom: 1rem;"></i>
+                <h3 style="color: #856404; margin-bottom: 1rem;">No Growth Data Yet</h3>
+                <p style="color: #856404; margin-bottom: 2rem;">
+                    Start adding growth records to see the full power of the AI Growth Analytics module
+                </p>
+                <a href="{% url 'growth_add' child.id %}" style="background: #ffc107; color: #333; padding: 0.75rem 1.5rem; border-radius: 8px; text-decoration: none; font-weight: 600;">
+                    <i class="fas fa-plus"></i> Add First Growth Record
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

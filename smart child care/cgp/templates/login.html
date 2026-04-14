@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Login - Mom Mate</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: linear-gradient(120deg, #fbc2eb 0%, #a6c1ee 100%);
+      overflow: hidden;
+    }
+
+    /* Soft animated background circles */
+    .circle {
+      position: absolute;
+      border-radius: 50%;
+      opacity: 0.3;
+      animation: float 6s ease-in-out infinite;
+    }
+    .circle1 {
+      width: 150px;
+      height: 150px;
+      background: #ffffff;
+      top: 10%;
+      left: 5%;
+      animation-delay: 0s;
+    }
+    .circle2 {
+      width: 200px;
+      height: 200px;
+      background: #fff;
+      bottom: 15%;
+      right: 10%;
+      animation-delay: 2s;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-20px); }
+    }
+
+    .wrapper {
+      z-index: 2;
+      width: 100%;
+      max-width: 400px;
+      padding: 30px;
+    }
+
+    .form-container {
+      background: #fff;
+      border-radius: 15px;
+      padding: 40px 35px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+      text-align: center;
+      animation: fadeInUp 0.7s ease forwards;
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(40px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .form-container h2 {
+      margin-bottom: 10px;
+      color: #333;
+      font-weight: 700;
+      font-size: 1.8rem;
+    }
+
+    .subtitle {
+      margin-bottom: 30px;
+      color: #666;
+      font-size: 0.95rem;
+    }
+
+    .input-group {
+      position: relative;
+      margin-bottom: 25px;
+      text-align: left;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px 12px 14px 40px;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      font-size: 1rem;
+      background: none;
+      outline: none;
+      transition: all 0.3s;
+    }
+
+    input:focus {
+      border-color: #a76de9;
+      box-shadow: 0 0 6px rgba(167, 109, 233, 0.4);
+    }
+
+    label {
+      position: absolute;
+      top: 50%;
+      left: 40px;
+      transform: translateY(-50%);
+      background: #fff;
+      padding: 0 5px;
+      color: #999;
+      font-size: 0.95rem;
+      pointer-events: none;
+      transition: 0.3s ease all;
+    }
+
+    input:focus + label,
+    input:not(:placeholder-shown) + label {
+      top: -10px;
+      left: 30px;
+      font-size: 0.8rem;
+      color: #a76de9;
+    }
+
+    .input-group i {
+      position: absolute;
+      top: 50%;
+      left: 12px;
+      transform: translateY(-50%);
+      color: #aaa;
+      font-size: 1.1rem;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #a76de9, #f497f7);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.3s;
+    }
+
+    button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 15px rgba(167, 109, 233, 0.3);
+    }
+
+    .signup {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 0.9rem;
+      color: #555;
+    }
+
+    .signup a {
+      color: #a76de9;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .signup a:hover {
+      text-decoration: underline;
+    }
+
+    .error {
+      color: red;
+      font-size: 0.85rem;
+      margin-top: 5px;
+      display: none;
+    }
+
+    /* Logo / Icon */
+    .logo {
+      font-size: 2.5rem;
+      color: #a76de9;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating background shapes -->
+  <div class="circle circle1"></div>
+  <div class="circle circle2"></div>
+
+  <div class="wrapper">
+    <div class="form-container">
+      <div class="logo"><i class="fas fa-baby"></i></div>
+      <h2>Welcome to Mom Mate</h2>
+      <p class="subtitle">Log in to continue your parenting journey 🌸</p>
+      <form id="loginForm" method="POST" novalidate>
+        <div class="input-group">
+          <i class="fas fa-envelope"></i>
+          <input type="email" id="email" name="email" placeholder=" " required>
+          <label for="email">Email</label>
+          <div class="error" id="emailError">Please enter a valid email.</div>
+        </div>
+        <div class="input-group">
+          <i class="fas fa-lock"></i>
+          <input type="password" id="password" name="password" placeholder=" " required minlength="6">
+          <label for="password">Password</label>
+          <div class="error" id="passwordError">Password must be at least 6 characters.</div>
+        </div>
+        <button type="submit">Login</button>
+      </form>
+      <p class="signup">Don’t have an account? <a href="{{ url_for('register') }}">Sign Up</a></p>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('loginForm');
+    const email = document.getElementById('email');
+    const password = document.getElementById('password');
+    const emailError = document.getElementById('emailError');
+    const passwordError = document.getElementById('passwordError');
+
+    form.addEventListener('submit', function(e) {
+      let valid = true;
+
+      if (!email.value || !/^\S+@\S+\.\S+$/.test(email.value)) {
+        emailError.style.display = 'block';
+        valid = false;
+      } else emailError.style.display = 'none';
+
+      if (!password.value || password.value.length < 6) {
+        passwordError.style.display = 'block';
+        valid = false;
+      } else passwordError.style.display = 'none';
+
+      if (!valid) e.preventDefault();
+    });
+  </script>
+
+</body>
+</html>

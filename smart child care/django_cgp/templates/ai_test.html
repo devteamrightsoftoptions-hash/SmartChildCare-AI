@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% block title %}AI Features Test{% endblock %}
+
+{% block content %}
+<div style="max-width: 1200px; margin: 2rem auto; padding: 2rem; background: white; border-radius: 20px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);">
+    <h1 style="color: #333; margin-bottom: 2rem;">
+        <i class="fas fa-robot" style="color: #667eea;"></i> AI Features Test Page
+    </h1>
+    
+    <div style="background: #e7f3ff; padding: 1.5rem; border-radius: 10px; margin-bottom: 2rem;">
+        <h2 style="color: #667eea; margin-bottom: 1rem;">✅ AI Components Status</h2>
+        <ul style="list-style: none; padding: 0;">
+            <li style="margin-bottom: 0.5rem;"><i class="fas fa-check-circle" style="color: #28a745;"></i> Vaccination Risk AI - Working</li>
+            <li style="margin-bottom: 0.5rem;"><i class="fas fa-check-circle" style="color: #28a745;"></i> Growth Analytics AI - Working</li>
+            <li style="margin-bottom: 0.5rem;"><i class="fas fa-check-circle" style="color: #28a745;"></i> Medical NLP AI - Working</li>
+            <li style="margin-bottom: 0.5rem;"><i class="fas fa-check-circle" style="color: #28a745;"></i> AI Views - Working</li>
+        </ul>
+        <p style="color: #666; margin-top: 1rem;">
+            <i class="fas fa-info-circle"></i> 
+            Note: Advanced ML features use rule-based methods due to missing dependencies. 
+            Install with: <code>pip install scikit-learn scipy spacy transformers</code>
+        </p>
+    </div>
+    
+    {% if user.is_authenticated %}
+        {% if user.children.all %}
+            <h2 style="color: #333; margin-bottom: 1rem;">👶 Test AI Features with Your Children</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+                {% for child in user.children.all %}
+                <div style="background: #f8f9fa; padding: 1.5rem; border-radius: 15px; border-left: 4px solid #667eea;">
+                    <h3 style="color: #333; margin-bottom: 1rem;">{{ child.child_name }}</h3>
+                    <p style="color: #666; margin-bottom: 1rem;">
+                        {{ child.gender|title }} • {% with age=child.get_age_years_months %}{{ age.0 }}y {{ age.1 }}m{% endwith %}
+                    </p>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+                        <a href="{% url 'ai_vaccination_dashboard' child.id %}" 
+                           style="background: #667eea; color: white; padding: 0.5rem; text-align: center; border-radius: 8px; text-decoration: none; font-size: 0.9rem;">
+                            <i class="fas fa-syringe"></i> Vaccination AI
+                        </a>
+                        <a href="{% url 'ai_growth_analytics' child.id %}" 
+                           style="background: #28a745; color: white; padding: 0.5rem; text-align: center; border-radius: 8px; text-decoration: none; font-size: 0.9rem;">
+                            <i class="fas fa-chart-line"></i> Growth AI
+                        </a>
+                        <a href="{% url 'ai_medical_document_ai' child.id %}" 
+                           style="background: #ffc107; color: #333; padding: 0.5rem; text-align: center; border-radius: 8px; text-decoration: none; font-size: 0.9rem;">
+                            <i class="fas fa-file-medical"></i> Medical AI
+                        </a>
+                        <a href="{% url 'ai_insights_overview' child.id %}" 
+                           style="background: #fd7e14; color: white; padding: 0.5rem; text-align: center; border-radius: 8px; text-decoration: none; font-size: 0.9rem;">
+                            <i class="fas fa-brain"></i> AI Insights
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div style="background: #fff3cd; padding: 1.5rem; border-radius: 10px; margin-bottom: 2rem;">
+                <h3 style="color: #856404; margin-bottom: 1rem;">
+                    <i class="fas fa-exclamation-triangle"></i> No Children Found
+                </h3>
+                <p style="color: #856404; margin-bottom: 1rem;">
+                    Please add a child first to test the AI features.
+                </p>
+                <a href="{% url 'child_add' %}" 
+                   style="background: #ffc107; color: #333; padding: 0.75rem 1.5rem; border-radius: 8px; text-decoration: none; font-weight: 600;">
+                    <i class="fas fa-plus"></i> Add Child
+                </a>
+            </div>
+        {% endif %}
+    {% else %}
+        <div style="background: #f8d7da; padding: 1.5rem; border-radius: 10px;">
+            <h3 style="color: #721c24; margin-bottom: 1rem;">
+                <i class="fas fa-sign-in-alt"></i> Login Required
+            </h3>
+            <p style="color: #721c24; margin-bottom: 1rem;">
+                Please login to test the AI features.
+            </p>
+            <a href="{% url 'login' %}" 
+               style="background: #dc3545; color: white; padding: 0.75rem 1.5rem; border-radius: 8px; text-decoration: none; font-weight: 600;">
+                <i class="fas fa-sign-in-alt"></i> Login
+            </a>
+        </div>
+    {% endif %}
+    
+    <div style="background: #d4edda; padding: 1.5rem; border-radius: 10px; margin-top: 2rem;">
+        <h3 style="color: #155724; margin-bottom: 1rem;">
+            <i class="fas fa-info-circle"></i> How to Access AI Features
+        </h3>
+        <ol style="color: #155724; line-height: 1.6;">
+            <li><strong>Main Navigation:</strong> Click "AI Features" dropdown in the top menu</li>
+            <li><strong>Dashboard:</strong> Click the "AI" button on any child card</li>
+            <li><strong>Direct URLs:</strong> Use the links above for each AI feature</li>
+        </ol>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,100 @@
+
+/* ML Integration CSS */
+.ml-badge {
+    background: linear-gradient(45deg, #007bff, #28a745);
+    color: white;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: bold;
+    margin: 5px 0;
+}
+
+.risk-level {
+    font-weight: bold;
+    padding: 5px 10px;
+    border-radius: 4px;
+    margin: 10px 0;
+}
+
+.risk-level.high {
+    background-color: #dc3545;
+    color: white;
+}
+
+.risk-level.medium {
+    background-color: #ffc107;
+    color: #212529;
+}
+
+.risk-level.low {
+    background-color: #28a745;
+    color: white;
+}
+
+.ml-loading {
+    display: none;
+    text-align: center;
+    padding: 20px;
+}
+
+.ml-loading::after {
+    content: "";
+    width: 20px;
+    height: 20px;
+    border: 2px solid #007bff;
+    border-top: 2px solid transparent;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    display: inline-block;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.ml-results {
+    background: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    padding: 20px;
+    margin: 20px 0;
+}
+
+.ml-status {
+    margin: 20px 0;
+}
+
+.prediction-error {
+    margin: 20px 0;
+}
+
+.recommendations {
+    margin: 20px 0;
+}
+
+.recommendations li {
+    margin-bottom: 10px;
+    padding: 10px;
+    background: #e9ecef;
+    border-left: 4px solid #007bff;
+}
+
+.ml-model-indicator {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: #28a745;
+    color: white;
+    padding: 10px 15px;
+    border-radius: 25px;
+    font-size: 12px;
+    font-weight: bold;
+    z-index: 1000;
+}
+
+.ml-model-indicator.inactive {
+    background: #ffc107;
+    color: #212529;
+}

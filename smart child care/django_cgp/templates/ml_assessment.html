@@ -1,0 +1,146 @@
+
+<!-- ML Integration Assessment Form -->
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Child Health Assessment</h4>
+                    <small class="text-white">Powered by ML Model (95.5% Accuracy)</small>
+                </div>
+                <div class="card-body">
+                    <form id="assessment-form">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="age_months" class="form-label">Age (months) *</label>
+                                    <input type="number" class="form-control" id="age_months" name="age_months" required min="0" max="60">
+                                    <small class="form-text text-muted">Child's age in months (0-60)</small>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="gender" class="form-label">Gender *</label>
+                                    <select class="form-control" id="gender" name="gender" required>
+                                        <option value="">Select Gender</option>
+                                        <option value="Male">Male</option>
+                                        <option value="Female">Female</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="height_cm" class="form-label">Height (cm)</label>
+                                    <input type="number" class="form-control" id="height_cm" name="height_cm" step="0.1" min="30" max="150">
+                                    <small class="form-text text-muted">Height in centimeters</small>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="weight_kg" class="form-label">Weight (kg)</label>
+                                    <input type="number" class="form-control" id="weight_kg" name="weight_kg" step="0.1" min="1" max="50">
+                                    <small class="form-text text-muted">Weight in kilograms</small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                Get ML Prediction
+                            </button>
+                            <button type="reset" class="btn btn-secondary btn-lg ml-2">
+                                Reset
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ML Results -->
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">ML Model Status</h5>
+                </div>
+                <div class="card-body">
+                    <div id="model-status">
+                        <div class="text-center">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="sr-only">Loading...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card mt-3">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Model Information</h5>
+                </div>
+                <div class="card-body">
+                    <div id="model-info">
+                        <div class="text-center">
+                            <div class="spinner-border text-success" role="status">
+                                <span class="sr-only">Loading...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Loading Indicator -->
+    <div id="ml-loading" class="ml-loading">
+        <div class="spinner-border text-primary" role="status">
+            <span class="sr-only">Loading...</span>
+        </div>
+        <p class="mt-2">Analyzing with ML Model...</p>
+    </div>
+    
+    <!-- Error Display -->
+    <div id="prediction-error" class="prediction-error" style="display: none;"></div>
+    
+    <!-- Results Display -->
+    <div id="ml-results" class="ml-results" style="display: none;">
+        <h4>ML Prediction Results</h4>
+        <div id="ml-badge"></div>
+        
+        <div class="row mt-3">
+            <div class="col-md-6">
+                <h5>Predicted Risk Level</h5>
+                <div id="risk-level" class="risk-level">-</div>
+            </div>
+            <div class="col-md-6">
+                <h5>Confidence</h5>
+                <div id="confidence" class="lead">-</div>
+            </div>
+        </div>
+        
+        <div class="row mt-3">
+            <div class="col-md-6">
+                <h5>Probabilities</h5>
+                <ul class="list-group">
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span>Medium Risk</span>
+                        <strong id="prob-medium">-</strong>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span>High Risk</span>
+                        <strong id="prob-high">-</strong>
+                    </li>
+                </ul>
+            </div>
+            <div class="col-md-6">
+                <h5>Recommendations</h5>
+                <ul id="recommendations" class="recommendations">
+                    <!-- Recommendations will be populated here -->
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>

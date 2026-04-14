@@ -1,0 +1,29 @@
+Hi {{ display_name }},
+
+Upcoming ({{ days_ahead }} days): vaccination schedule reminder
+{% if include_overdue %}(Includes overdue vaccines){% endif %}
+
+{% if summary.upcoming_count == 0 and summary.overdue_count == 0 %}
+No upcoming or overdue vaccines found for this reminder window.
+{% endif %}
+
+{% for child in children %}
+
+{{ child.child_name }}
+{% if child.counts.upcoming > 0 %}
+Upcoming ({{ days_ahead }} days):
+{% for item in child.upcoming_items %}
+- {{ item.vaccine_name }} — due {{ item.due_date }} ({{ item.when_text }})
+{% endfor %}
+{% endif %}
+{% if include_overdue and child.counts.overdue > 0 %}
+Overdue:
+{% for item in child.overdue_items %}
+- {{ item.vaccine_name }} — due {{ item.due_date }} ({{ item.overdue_text }})
+{% endfor %}
+{% endif %}
+{% endfor %}
+
+Tip: If your child already received a dose, please mark it as administered in the app to keep reminders accurate.
+
+This email is an automated reminder and is not a substitute for medical advice.
